@@ -9,6 +9,7 @@ import MainChart from './components/MainChart.jsx'
 import { ErrorHistogram, HorizonChart } from './components/SupportCharts.jsx'
 import Footer from './components/Footer.jsx'
 import { EmptyState, ErrorState, Skeleton } from './components/States.jsx'
+import { isoShort } from './lib/format.js'
 
 const DEFAULTS = {
   from: '2026-01-02',
@@ -24,6 +25,7 @@ export default function App() {
   const [view, setView] = useState(null)
   const [status, setStatus] = useState('loading')
   const [retryTick, setRetryTick] = useState(0)
+  const [liveAnnouncement, setLiveAnnouncement] = useState('')
 
   const set = useCallback((patch) => {
     setParams((p) => {
@@ -35,9 +37,26 @@ export default function App() {
         n.to = MAX_DELIVERY
       } else if (n.focus < n.from) n.focus = n.from
       else if (n.focus > n.to) n.focus = n.to
+
+      // Create screen-reader friendly update announcement
+      if (patch.focus) {
+        setLiveAnnouncement(`Focus day updated to ${isoShort(patch.focus)} 2026.`)
+      } else if (patch.from || patch.to) {
+        setLiveAnnouncement(`Date range updated to ${isoShort(n.from)} through ${isoShort(n.to)}.`)
+      } else if (patch.mode || patch.cutoff || patch.horizon) {
+        setLiveAnnouncement(`Forecast parameters updated.`)
+      }
+
       return n
     })
   }, [])
+
+  // Sync document title with active analysis state
+  useEffect(() => {
+    const focusStr = isoShort(params.focus)
+    const modeStr = params.mode === 'dayahead' ? `D−1 cutoff ${params.cutoff}:00 UTC` : `${params.horizon}h ahead`
+    document.title = `UK Wind Forecast Monitor · ${focusStr} (${modeStr})`
+  }, [params.focus, params.mode, params.cutoff, params.horizon])
 
   useEffect(() => {
     let live = true
@@ -58,7 +77,11 @@ export default function App() {
     }
   }, [params, retryTick])
 
-  const reset = () => setParams(DEFAULTS)
+  const reset = () => {
+    setParams(DEFAULTS)
+    setLiveAnnouncement('Controls reset to default values.')
+  }
+
   const chip =
     params.mode === 'dayahead'
       ? `Day-ahead · cutoff ${String(params.cutoff).padStart(2, '0')}:00 UTC on D−1`
@@ -67,13 +90,25 @@ export default function App() {
 
   let body
   if (status === 'error') {
-    body = <ErrorState onRetry={() => { setStatus('loading'); setRetryTick((t) => t + 1) }} />
+    body = (
+      <ErrorState
+        onRetry={() => {
+          setStatus('loading')
+          setRetryTick((t) => t + 1)
+        }}
+      />
+    )
   } else if (!view) {
     body = <Skeleton />
   } else {
     const noForecast = view.coverage && view.coverage.noForecast === view.coverage.total
     body = (
-      <div className={`grid grid-cols-[minmax(0,1fr)] gap-6 transition-opacity duration-200 ${status === 'refreshing' ? 'opacity-75' : ''}`}>
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] gap-6 transition-opacity duration-200 ${
+          status === 'refreshing' ? 'opacity-80' : 'opacity-100'
+        }`}
+        aria-busy={status === 'refreshing'}
+      >
         <Hero
           view={view}
           params={params}
@@ -100,12 +135,27 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F1EEE7]">
-      <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className="min-h-screen bg-[#F1EEE7] text-[#15262B]">
+      {/* Accessible skip link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#15262B] focus:px-4 focus:py-2.5 focus:font-medium focus:text-[#FBFAF6] focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#0F5F58]"
+      >
+        Skip to main content
+      </a>
+
+      {/* Screen reader polite announcement live region */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <Header />
-        {body}
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          {body}
+        </main>
         <Footer />
-      </main>
+      </div>
     </div>
   )
 }
