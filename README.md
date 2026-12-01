@@ -169,4 +169,4 @@ The repository deploys directly on Vercel:
 
 ## Attributions & Credits
 - **AI tools used:** Antigravity (code assistance), Figma Make (UI design base).
-- **UI design base:** built by a friend.
+- **UI design base:** Figma
