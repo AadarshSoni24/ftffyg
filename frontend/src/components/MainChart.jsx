@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { ArrowRight, EyeOff, Table as TableIcon } from 'lucide-react'
+import { SpotlightCard } from './MotionPrimitives.jsx'
 import { DAY, dayMs } from '../lib/analysis.js'
 import { dayShort, full, hm, hours, mw, signedMw } from '../lib/format.js'
 
@@ -127,7 +128,7 @@ export default function MainChart({ view, params, chip, onFocus }) {
         <p className="body-outside text-[#0F5F58]">{chip}</p>
       </div>
 
-      <div className="surface-card body-card p-6">
+      <SpotlightCard spotlightColor="rgba(15, 118, 110, 0.05)" className="surface-card body-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Interactive Legend: Rule 6 (13px button text inside 14px card) */}
           <div className="flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-[#EAE6DA] p-1">
@@ -343,7 +344,7 @@ export default function MainChart({ view, params, chip, onFocus }) {
             </div>
           </div>
         )}
-      </div>
+      </SpotlightCard>
     </section>
   )
 }

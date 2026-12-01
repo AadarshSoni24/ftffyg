@@ -1,8 +1,9 @@
 // frontend/src/components/Metrics.jsx
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { CountUp, SpotlightCard } from './MotionPrimitives.jsx'
 import { mw, isoShort } from '../lib/format.js'
 
-function Kpi({ name, value, helper, accent, indicator }) {
+function Kpi({ name, numericValue, prefix = '', formatter = mw, helper, accent, indicator }) {
   return (
     <div className="flex flex-col justify-between gap-2.5 border-[#E4DFD2] p-5 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(2n)]:border-l sm:max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:first-child)]:border-l">
       <div>
@@ -11,7 +12,8 @@ function Kpi({ name, value, helper, accent, indicator }) {
           {indicator}
         </div>
         <p className={`kpi-value num mt-2 ${accent || 'text-[#15262B]'}`}>
-          {value}
+          {prefix}
+          <CountUp value={numericValue} formatter={formatter} />
           <span className="ml-1 text-[14px] font-normal text-[#5C6A68]">MW</span>
         </p>
       </div>
@@ -54,48 +56,58 @@ export default function Metrics({ view, params, scopeLabel }) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="surface-card overflow-hidden">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4">
+        <SpotlightCard
+          className="surface-card"
+          spotlightColor="rgba(15, 118, 110, 0.07)"
+        >
+          <div className="grid h-full sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
               name="MAE"
-              value={mw(s.mae)}
+              numericValue={s.mae}
               helper="Mean absolute forecast error across evaluated periods"
             />
             <Kpi
               name="RMSE"
-              value={mw(s.rmse)}
+              numericValue={s.rmse}
               helper="Root mean squared error, penalizing large discrepancies"
             />
             <Kpi
               name="Bias"
-              value={biasSign + mw(Math.abs(s.bias))}
+              numericValue={s.bias != null ? Math.abs(s.bias) : null}
+              prefix={biasSign}
               helper={`${mw(Math.abs(s.bias))} MW ${biasLabel} on average`}
               accent={isUnderforecast ? 'text-[#2D6A4F]' : 'text-[#A4505B]'}
               indicator={biasIndicator}
             />
             <Kpi
               name="P90 error"
-              value={mw(s.p90)}
+              numericValue={s.p90}
               helper="90% of matched half-hours stayed below this error"
             />
           </div>
-        </div>
+        </SpotlightCard>
 
-        {/* Summary Card: card title 17px, card body 14px (no duplicate text or badges) */}
-        <aside className="surface-card flex flex-col justify-between gap-4 bg-[#EAE6DA] p-6">
-          <div>
-            <h4 className="card-title text-[#15262B]">Evaluation summary</h4>
-            <p className="body-card mt-2.5 text-[#384A48]">
-              {view.insight ||
-                (isUnderforecast
-                  ? 'Day-ahead forecasts sat below metered wind generation across the evaluated period.'
-                  : 'Day-ahead forecasts sat above metered wind generation across the evaluated period.')}
+        {/* Summary Card: card title 17px, card body 14px */}
+        <SpotlightCard
+          as="aside"
+          spotlightColor="rgba(21, 38, 43, 0.07)"
+          className="surface-card bg-[#EAE6DA] p-6"
+        >
+          <div className="flex h-full flex-col justify-between gap-4">
+            <div>
+              <h4 className="card-title text-[#15262B]">Evaluation summary</h4>
+              <p className="body-card mt-2.5 text-[#384A48]">
+                {view.insight ||
+                  (isUnderforecast
+                    ? 'Day-ahead forecasts sat below metered wind generation across the evaluated period.'
+                    : 'Day-ahead forecasts sat above metered wind generation across the evaluated period.')}
+              </p>
+            </div>
+            <p className="border-t border-[#D6D0C2] pt-3 text-[13px] leading-relaxed text-[#5C6A68]">
+              Descriptive evaluation of Elexon BMRS data only. No root causes asserted.
             </p>
           </div>
-          <p className="border-t border-[#D6D0C2] pt-3 text-[13px] leading-relaxed text-[#5C6A68]">
-            Descriptive evaluation of Elexon BMRS data only. No root causes asserted.
-          </p>
-        </aside>
+        </SpotlightCard>
       </div>
     </section>
   )

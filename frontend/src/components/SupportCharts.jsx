@@ -13,20 +13,28 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { SpotlightCard } from './MotionPrimitives.jsx'
 import { mw, signedMw } from '../lib/format.js'
 
 const axis = { tick: { fill: '#5C6A68', fontSize: 12 }, tickLine: false }
 
 function Card({ title, sub, children, foot }) {
   return (
-    <section className="surface-card body-card flex flex-col justify-between p-6" aria-label={title}>
-      <div>
-        <h3 className="card-title text-[#15262B]">{title}</h3>
-        <p className="body-card mt-1.5 text-[#5C6A68]">{sub}</p>
-        <div className="mt-5 h-[270px]">{children}</div>
+    <SpotlightCard
+      as="section"
+      spotlightColor="rgba(15, 118, 110, 0.06)"
+      className="surface-card body-card p-6"
+      aria-label={title}
+    >
+      <div className="flex h-full flex-col justify-between">
+        <div>
+          <h3 className="card-title text-[#15262B]">{title}</h3>
+          <p className="body-card mt-1.5 text-[#5C6A68]">{sub}</p>
+          <div className="mt-5 h-[270px]">{children}</div>
+        </div>
+        {foot && <p className="body-card mt-4 border-t border-[#E4DFD2] pt-3 text-[#5C6A68]">{foot}</p>}
       </div>
-      {foot && <p className="body-card mt-4 border-t border-[#E4DFD2] pt-3 text-[#5C6A68]">{foot}</p>}
-    </section>
+    </SpotlightCard>
   )
 }
 

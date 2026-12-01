@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import Header from './Header.jsx'
+import { BlurText, CountUp, SpotlightCard } from './MotionPrimitives.jsx'
 import { dayMs } from '../lib/analysis.js'
 import { full, hm, hours, longDate, mw, dayShort } from '../lib/format.js'
 
@@ -70,14 +71,14 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
             <p className="eyebrow text-[#9EDAD1]">Focus delivery day · 2 Jan – 1 Feb 2026 (UTC)</p>
             {/* Rules 3, 4, 7, 8, 10: Straight, 500 weight, tight tracking & leading, balanced */}
             <h2 className="hero-title mt-3 text-[#FBFAF6]">
-              {d.dow} {d.day} {d.month} {d.year}
+              <BlurText text={`${d.dow} ${d.day} ${d.month} ${d.year}`} baseDelay={260} stagger={55} />
             </h2>
 
             <div className="mt-7 flex flex-wrap items-end gap-x-10 gap-y-5">
               <div>
                 <p className="body-card text-[#C4D3D0]">Average forecast</p>
                 <p className="kpi-hero num mt-1 text-[#5EEAD4]">
-                  {mw(focus?.avgForecast)}
+                  <CountUp value={focus?.avgForecast} />
                   <span className="ml-1.5 text-[15px] font-normal text-[#C4D3D0]">MW</span>
                 </p>
                 <p className="mt-1.5 text-[13px] text-[#C4D3D0]">
@@ -88,7 +89,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
               <div>
                 <p className="body-card text-[#C4D3D0]">Actual average</p>
                 <p className="kpi-value num mt-1 text-[#FBBF24]">
-                  {mw(focus?.avgActual)}
+                  <CountUp value={focus?.avgActual} />
                   <span className="ml-1 text-[14px] font-normal text-[#C4D3D0]">MW</span>
                 </p>
                 <p className="mt-1.5 text-[13px] text-[#C4D3D0]">
@@ -99,7 +100,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
               <div>
                 <p className="body-card text-[#C4D3D0]">Peak half-hour forecast</p>
                 <p className="kpi-value num mt-1 text-white">
-                  {mw(focus?.peak?.forecast)}
+                  <CountUp value={focus?.peak?.forecast} />
                   <span className="ml-1 text-[14px] font-normal text-[#C4D3D0]">MW</span>
                 </p>
                 <p className="mt-1.5 text-[13px] text-[#C4D3D0]">
@@ -119,38 +120,44 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
             </div>
           </div>
 
-          {/* Decision Context frosted glass card: Rule 2 (card title 17px < section title), Rule 5 (14px card text) */}
-          <dl className="body-card grid gap-4 rounded-xl border border-white/15 bg-[#0F1F24]/70 p-6 text-[#FBFAF6] shadow-xl backdrop-blur-md">
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="card-title text-white">Decision context</dt>
-              <dd className="text-[13px] font-medium text-[#5EEAD4]">{modeLabel}</dd>
-            </div>
-            <div>
-              <dt className="text-[#B7C8C5]">As of publish time</dt>
-              <dd className="num mt-0.5 font-medium text-white">
-                {asOf ? full(asOf) : 'No eligible forecast'}
-              </dd>
-              {pubs.length > 1 && (
-                <dd className="mt-1 text-[13px] text-[#B7C8C5]">
-                  Latest of {pubs.length} forecast runs used across this day
-                </dd>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-3.5">
-              <div>
-                <dt className="text-[#B7C8C5]">Effective horizon</dt>
-                <dd className="num mt-0.5 font-medium text-white">
-                  {focus?.effectiveHorizonRange || (focus?.ages ? `${hours(focus.ages[0])} – ${hours(focus.ages[1])}` : '—')}
-                </dd>
+          {/* Decision Context frosted glass card with SpotlightCard glow */}
+          <SpotlightCard
+            as="dl"
+            spotlightColor="rgba(94, 234, 212, 0.14)"
+            className="body-card rounded-xl border border-white/15 bg-[#0F1F24]/75 p-6 text-[#FBFAF6] shadow-xl backdrop-blur-md"
+          >
+            <div className="grid gap-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="card-title text-white">Decision context</dt>
+                <dd className="text-[13px] font-medium text-[#5EEAD4]">{modeLabel}</dd>
               </div>
               <div>
-                <dt className="text-[#B7C8C5]">Day MAE</dt>
+                <dt className="text-[#B7C8C5]">As of publish time</dt>
                 <dd className="num mt-0.5 font-medium text-white">
-                  {focus?.stats ? `${mw(focus.stats.mae)} MW` : '—'}
+                  {asOf ? full(asOf) : 'No eligible forecast'}
                 </dd>
+                {pubs.length > 1 && (
+                  <dd className="mt-1 text-[13px] text-[#B7C8C5]">
+                    Latest of {pubs.length} forecast runs used across this day
+                  </dd>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-3.5">
+                <div>
+                  <dt className="text-[#B7C8C5]">Effective horizon</dt>
+                  <dd className="num mt-0.5 font-medium text-white">
+                    {focus?.effectiveHorizonRange || (focus?.ages ? `${hours(focus.ages[0])} – ${hours(focus.ages[1])}` : '—')}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#B7C8C5]">Day MAE</dt>
+                  <dd className="num mt-0.5 font-medium text-white">
+                    {focus?.stats ? `${mw(focus.stats.mae)} MW` : '—'}
+                  </dd>
+                </div>
               </div>
             </div>
-          </dl>
+          </SpotlightCard>
         </div>
 
         {/* 31-Day Timeline Focus Selector */}
