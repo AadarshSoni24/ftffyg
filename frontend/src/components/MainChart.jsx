@@ -115,9 +115,9 @@ export default function MainChart({ view, params, chip, onFocus }) {
   if (yTicks[yTicks.length - 1] !== yMax) yTicks.push(yMax)
 
   return (
-    <section aria-label="Forecast versus actual wind generation chart" className="grid gap-5">
-      {/* Section Header outside card: Rule 2 (22px section title), Rule 5 (15px outside text) */}
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
+    <section aria-label="Forecast versus actual wind generation chart" className="grid w-full gap-5">
+      {/* Section Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-4 px-5 sm:px-8 lg:px-10">
         <div>
           <h3 className="section-title text-[#15262B]">Forecast vs actual wind generation</h3>
           <p className="body-outside mt-1 text-[#5C6A68]">
@@ -128,7 +128,11 @@ export default function MainChart({ view, params, chip, onFocus }) {
         <p className="body-outside text-[#0F5F58]">{chip}</p>
       </div>
 
-      <SpotlightCard spotlightColor="rgba(15, 118, 110, 0.05)" className="surface-card body-card p-6">
+      {/* Edge-to-edge chart panel */}
+      <SpotlightCard
+        spotlightColor="rgba(15, 118, 110, 0.05)"
+        className="body-card w-full border-y border-[#D6D0C2] bg-[#FBFAF6] px-5 py-6 sm:px-8 lg:px-10"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Interactive Legend: Rule 6 (13px button text inside 14px card) */}
           <div className="flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-[#EAE6DA] p-1">

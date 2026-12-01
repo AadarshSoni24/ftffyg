@@ -5,7 +5,7 @@ import { mw, isoShort } from '../lib/format.js'
 
 function Kpi({ name, numericValue, prefix = '', formatter = mw, helper, accent, indicator }) {
   return (
-    <div className="flex flex-col justify-between gap-2.5 border-[#E4DFD2] p-5 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(2n)]:border-l sm:max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:first-child)]:border-l">
+    <div className="flex flex-col justify-between gap-2.5 border-[#D6D0C2] px-5 py-6 sm:px-8 lg:px-7 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(2n)]:border-l sm:max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:first-child)]:border-l">
       <div>
         <div className="flex items-center justify-between gap-2">
           <p className="text-[13px] font-medium uppercase tracking-[0.04em] text-[#5C6A68]">{name}</p>
@@ -44,9 +44,9 @@ export default function Metrics({ view, params, scopeLabel }) {
   )
 
   return (
-    <section aria-label="Forecast error metrics" className="grid gap-5">
-      {/* Section Header outside cards: Rule 2 (section title 22px > card title 17px), Rule 5 (15px outside vs 14px inside) */}
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+    <section aria-label="Forecast error metrics" className="grid w-full gap-5">
+      {/* Section Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 sm:px-8 lg:px-10">
         <h3 className="section-title text-[#15262B]">Historical forecast accuracy</h3>
         <p className="body-outside num text-[#5C6A68]">
           {scopeLabel} {isoShort(params.from)}
@@ -55,11 +55,9 @@ export default function Metrics({ view, params, scopeLabel }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <SpotlightCard
-          className="surface-card"
-          spotlightColor="rgba(15, 118, 110, 0.07)"
-        >
+      {/* Edge-to-edge full-bleed architectural KPI + Summary split band */}
+      <div className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[#D6D0C2] bg-[#FBFAF6] lg:grid-cols-[minmax(0,1fr)_380px] lg:divide-x lg:divide-[#D6D0C2] max-lg:divide-y max-lg:divide-[#D6D0C2]">
+        <SpotlightCard spotlightColor="rgba(15, 118, 110, 0.07)">
           <div className="grid h-full sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
               name="MAE"
@@ -87,11 +85,10 @@ export default function Metrics({ view, params, scopeLabel }) {
           </div>
         </SpotlightCard>
 
-        {/* Summary Card: card title 17px, card body 14px */}
         <SpotlightCard
           as="aside"
           spotlightColor="rgba(21, 38, 43, 0.07)"
-          className="surface-card bg-[#EAE6DA] p-6"
+          className="bg-[#EAE6DA] px-5 py-6 sm:px-8 lg:px-7"
         >
           <div className="flex h-full flex-col justify-between gap-4">
             <div>

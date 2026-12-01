@@ -23,7 +23,7 @@ function Card({ title, sub, children, foot }) {
     <SpotlightCard
       as="section"
       spotlightColor="rgba(15, 118, 110, 0.06)"
-      className="surface-card body-card p-6"
+      className="body-card px-5 py-6 sm:px-8 lg:px-10"
       aria-label={title}
     >
       <div className="flex h-full flex-col justify-between">

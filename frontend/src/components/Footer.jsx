@@ -4,7 +4,7 @@ import { SOURCE } from '../api.js'
 
 export default function Footer() {
   return (
-    <footer role="contentinfo" className="grid gap-5 border-t border-[#D6D0C2] pt-8 text-[#5C6A68]">
+    <footer role="contentinfo" className="grid w-full gap-5 border-t border-[#D6D0C2] px-5 py-8 text-[#5C6A68] sm:px-8 lg:px-10">
       <div className="body-outside flex flex-wrap items-center justify-between gap-3">
         <p>
           Data sources: Elexon BMRS {SOURCE.datasets.join(' & ')}. 30-minute settlement periods in UTC.
@@ -12,7 +12,7 @@ export default function Footer() {
         <p>Reconciled backend metrics</p>
       </div>
 
-      <details className="group surface-card body-card overflow-hidden rounded-xl border border-[#D6D0C2] bg-[#FBFAF6]">
+      <details className="group body-card overflow-hidden rounded-xl border border-[#D6D0C2] bg-[#FBFAF6]">
         <summary className="focus-ring flex cursor-pointer list-none items-center justify-between px-6 py-4 text-[#15262B] transition-colors hover:bg-[#EAE6DA]/40">
           <span className="card-title">Methodology and scope boundaries</span>
           <ChevronDown

@@ -1,6 +1,6 @@
 // frontend/src/components/Hero.jsx
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import Header from './Header.jsx'
 import { BlurText, CountUp, SpotlightCard } from './MotionPrimitives.jsx'
 import { dayMs } from '../lib/analysis.js'
@@ -35,7 +35,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#122227] text-[#FBFAF6]"
+      className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#122227] text-[#FBFAF6]"
       aria-label="Selected delivery day overview and 31-day timeline"
     >
       {/* Full-bleed UK offshore wind photography + center-slit Reveal Hero */}
@@ -45,36 +45,34 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
           alt=""
           className="h-full w-full object-cover object-center"
         />
-        {/* Subtle dark directional scrim for WCAG AA contrast while keeping ocean & turbines vivid */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(100deg, rgba(13, 27, 32, 0.88) 0%, rgba(13, 27, 32, 0.68) 48%, rgba(13, 27, 32, 0.42) 100%)',
+              'linear-gradient(100deg, rgba(13, 27, 32, 0.88) 0%, rgba(13, 27, 32, 0.66) 50%, rgba(13, 27, 32, 0.42) 100%)',
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(13, 27, 32, 0.52) 0%, transparent 26%, rgba(13, 27, 32, 0.56) 100%)',
+              'linear-gradient(180deg, rgba(13, 27, 32, 0.56) 0%, transparent 25%, rgba(13, 27, 32, 0.68) 100%)',
           }}
         />
       </div>
 
-      {/* Aligned inner container matching page gutters */}
-      <div className="hero-content-reveal relative mx-auto flex max-w-[1360px] flex-col gap-10 px-5 pb-10 pt-6 sm:px-8 lg:gap-12 lg:px-12 lg:pb-12 lg:pt-8">
+      {/* Full-viewport vertical flex column: Header top, Hero KPIs centered, 31-day strip + scroll cue anchored bottom */}
+      <div className="hero-content-reveal relative flex w-full flex-1 flex-col justify-between gap-8 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
         <Header variant="hero" />
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 pt-2 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-12">
           <div>
             <p className="eyebrow text-[#9EDAD1]">Focus delivery day · 2 Jan – 1 Feb 2026 (UTC)</p>
-            {/* Rules 3, 4, 7, 8, 10: Straight, 500 weight, tight tracking & leading, balanced */}
             <h2 className="hero-title mt-3 text-[#FBFAF6]">
-              <BlurText text={`${d.dow} ${d.day} ${d.month} ${d.year}`} baseDelay={260} stagger={55} />
+              <BlurText text={`${d.dow} ${d.day} ${d.month} ${d.year}`} baseDelay={240} stagger={50} />
             </h2>
 
-            <div className="mt-7 flex flex-wrap items-end gap-x-10 gap-y-5">
+            <div className="mt-8 flex flex-wrap items-end gap-x-12 gap-y-5">
               <div>
                 <p className="body-card text-[#C4D3D0]">Average forecast</p>
                 <p className="kpi-hero num mt-1 text-[#5EEAD4]">
@@ -109,18 +107,18 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
               </div>
             </div>
 
-            <div className="mt-7">
+            <div className="mt-8">
               <a
-                href="#forecast-chart"
+                href="#analysis-controls"
                 className="focus-ring-light btn-press btn-arrow btn-outside inline-flex items-center gap-2 rounded-full bg-[#FBFAF6] px-5 py-2.5 text-[#15262B] shadow-md hover:bg-white"
               >
-                <span>Inspect half-hourly curve</span>
+                <span>Inspect full analysis</span>
                 <ArrowRight size={15} className="arrow-icon" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          {/* Decision Context frosted glass card with SpotlightCard glow */}
+          {/* Decision Context liquid-glass card */}
           <SpotlightCard
             as="dl"
             spotlightColor="rgba(94, 234, 212, 0.14)"
@@ -160,7 +158,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
           </SpotlightCard>
         </div>
 
-        {/* 31-Day Timeline Focus Selector */}
+        {/* Bottom-anchored 31-Day Timeline Focus Selector + Scroll cue */}
         <div className="relative">
           <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-3">
             <p className="eyebrow text-[#C4D3D0]">
@@ -249,8 +247,8 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
             })}
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[#C4D3D0]" aria-hidden="true">
-            <div className="flex flex-1 gap-[3px]">
+          <div className="mt-2 flex items-center justify-between gap-4">
+            <div className="flex flex-1 gap-[3px] text-[11px] text-[#C4D3D0]" aria-hidden="true">
               {daily.map((day, i) => {
                 const isFeb = day.date.startsWith('2026-02')
                 const dayLabel = isFeb ? '1 Feb' : `${Number(day.date.slice(8))}`
@@ -267,6 +265,14 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
                 )
               })}
             </div>
+
+            <a
+              href="#analysis-controls"
+              className="focus-ring-light hidden shrink-0 items-center gap-1.5 rounded px-2 py-0.5 text-[12px] text-[#C4D3D0] transition-colors hover:text-white md:inline-flex"
+            >
+              <ArrowDown size={13} aria-hidden="true" />
+              <span>Scroll down</span>
+            </a>
           </div>
         </div>
       </div>

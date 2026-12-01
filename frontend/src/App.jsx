@@ -89,7 +89,7 @@ export default function App() {
   const noForecast = view?.coverage && view.coverage.noForecast === view.coverage.total
 
   return (
-    <div className="min-h-screen bg-[#F1EEE7] text-[#15262B]">
+    <div className="min-h-screen w-full bg-[#F1EEE7] text-[#15262B]">
       {/* Accessible skip link */}
       <a
         href="#main-content"
@@ -103,7 +103,7 @@ export default function App() {
         {liveAnnouncement}
       </div>
 
-      {/* Full-bleed photographic Hero with integrated top Header (when data is ready) */}
+      {/* Full-screen 100dvh Hero with integrated top Header */}
       {status !== 'error' && view && (
         <Hero
           view={view}
@@ -115,13 +115,14 @@ export default function App() {
 
       {/* Standalone header only when loading initial skeleton or in error state */}
       {(status === 'error' || !view) && (
-        <div className="mx-auto max-w-[1360px] px-5 pt-7 sm:px-8 lg:px-12 lg:pt-8">
+        <div className="w-full border-b border-[#D6D0C2] bg-[#FBFAF6] px-5 py-5 sm:px-8 lg:px-10">
           <Header variant="standalone" />
         </div>
       )}
 
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-5 py-10 sm:px-8 lg:gap-12 lg:px-12 lg:py-12">
-        <main id="main-content" tabIndex={-1} className="outline-none">
+      {/* Edge-to-edge full-width analytics bands (zero outer side gap, cards attach corner-to-corner) */}
+      <div className="flex w-full flex-col gap-10 lg:gap-12">
+        <main id="main-content" tabIndex={-1} className="w-full outline-none">
           {status === 'error' ? (
             <ErrorState
               onRetry={() => {
@@ -133,12 +134,12 @@ export default function App() {
             <Skeleton />
           ) : (
             <div
-              className={`grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12 transition-opacity duration-200 ${
+              className={`grid w-full grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12 transition-opacity duration-200 ${
                 status === 'refreshing' ? 'opacity-80' : 'opacity-100'
               }`}
               aria-busy={status === 'refreshing'}
             >
-              <div id="analysis-controls" className="scroll-mt-6">
+              <div id="analysis-controls" className="scroll-mt-0">
                 <Controls params={params} set={set} reset={reset} />
               </div>
 
@@ -149,10 +150,13 @@ export default function App() {
               ) : (
                 <>
                   {view.stats && <Metrics view={view} params={params} scopeLabel={scopeLabel} />}
-                  <div id="forecast-chart" className="scroll-mt-6">
+                  <div id="forecast-chart" className="scroll-mt-4">
                     <MainChart view={view} params={params} chip={chip} onFocus={(focus) => set({ focus })} />
                   </div>
-                  <section aria-label="Supporting error diagnostics" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
+                  <section
+                    aria-label="Supporting error diagnostics"
+                    className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[#D6D0C2] bg-[#FBFAF6] lg:grid-cols-2 lg:divide-x lg:divide-[#D6D0C2] max-lg:divide-y max-lg:divide-[#D6D0C2]"
+                  >
                     <HorizonChart view={view} params={params} />
                     <ErrorHistogram view={view} />
                   </section>

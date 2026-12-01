@@ -31,7 +31,7 @@ export default function Controls({ params, set, reset }) {
   return (
     <section
       aria-label="Analysis controls"
-      className="surface-card body-card flex flex-wrap items-end justify-between gap-x-8 gap-y-5 p-6"
+      className="body-card flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-[#D6D0C2] bg-[#FBFAF6] px-5 py-6 sm:px-8 lg:px-10"
     >
       <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
         {/* Delivery Date Range */}
@@ -123,7 +123,7 @@ export default function Controls({ params, set, reset }) {
         </fieldset>
 
         {/* Dynamic Parameter: Cutoff or Horizon */}
-        <div className="min-w-[230px] flex-1 sm:flex-none">
+        <div className="min-w-[270px] flex-1 sm:flex-none">
           {params.mode === 'dayahead' ? (
             <>
               <label htmlFor="cutoff-select" className="label block">
@@ -133,7 +133,7 @@ export default function Controls({ params, set, reset }) {
                 id="cutoff-select"
                 value={params.cutoff}
                 onChange={(e) => set({ cutoff: Number(e.target.value) })}
-                className="field num mt-2.5 block w-full cursor-pointer text-[16px] sm:w-[230px] sm:text-[14px]"
+                className="field num mt-2.5 block w-full cursor-pointer text-[16px] sm:w-[270px] sm:text-[14px]"
               >
                 {CUTOFFS.map((c) => (
                   <option key={c} value={c}>
@@ -187,7 +187,7 @@ export default function Controls({ params, set, reset }) {
         </div>
       </div>
 
-      {/* Reset Action (Rule 6: 13px inside 14px card) */}
+      {/* Reset Action */}
       <button
         type="button"
         onClick={reset}

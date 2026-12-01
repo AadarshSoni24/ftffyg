@@ -3,7 +3,7 @@
 An operational web application and quantitative analytics platform tailored for a UK electricity utility's Day-Ahead power trading and procurement desk. The platform evaluates UK National Wind generation forecasts (`WINDFOR`) against actual transmission-system metered wind generation (`FUELHH`, `fuelType='WIND'`) from Elexon BMRS, empowering procurement teams to quantify volume exposure, evaluate systematic bias, inspect day-by-day error concentrations, and monitor forecast evolution across 0 to 48 hours lead time.
 
 ## Live Application
-- **Production URL:** https://ftffyg.vercel.app
+- **Production URL:** 
 
 ## Scope and Assumptions
 - **Delivery Range:** Delivery days 2 January 2026 00:00 UTC through 1 February 2026 23:30 UTC (all delivery days whose Day $D-1$ procurement decisions occurred in January 2026).
