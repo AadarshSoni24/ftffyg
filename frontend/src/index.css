@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-mono: 'DM Mono', ui-monospace, monospace;
-  --font-sans: 'Instrument Sans', Inter, ui-sans-serif, system-ui, sans-serif;
+  /* Rule 12: One family for all titles, one sans-serif for body text */
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
   --color-sand-50: #FBFAF6;
   --color-sand-100: #F1EEE7;
@@ -31,6 +30,9 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
     color: #15262B;
     background-color: #F1EEE7;
     -webkit-font-smoothing: antialiased;
@@ -41,10 +43,14 @@
   body {
     overflow-x: hidden;
     min-height: 100vh;
+    font-weight: 400;
   }
 
+  /* Rules 3, 4, 10: Straight titles, weight 400 or 500, balanced wrapping */
   h1, h2, h3, h4 {
-    font-optical-sizing: auto;
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 500;
     text-wrap: balance;
   }
 
@@ -59,32 +65,99 @@
 }
 
 @layer components {
-  /* Number and typography utilities */
+  /* Tabular numerals for changing/aligned metrics */
   .num {
     font-variant-numeric: tabular-nums;
   }
 
-  .display {
+  /* Consistent, small type scale (Rules 1, 2, 3, 4, 5, 6, 7, 8, 10) */
+  .hero-title {
     font-family: var(--font-display);
+    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.375rem; /* 22px */
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem; /* 17px — smaller than 22px section titles */
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .kpi-hero {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem; /* 28px */
+    font-weight: 400;
+    line-height: 1.1;
     letter-spacing: -0.025em;
-    font-variation-settings: 'SOFT' 50;
+  }
+
+  .body-outside {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
+  /* Rule 5: Card text 1px smaller than outside text (14px vs 15px) */
+  .body-card {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  /* Rule 6: Button text 1px smaller than surrounding text */
+  .btn-outside {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .btn-card {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
   }
 
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #5C6A68;
   }
 
   .label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #435150;
-    letter-spacing: -0.01em;
+    font-size: 14px;
+    font-weight: 500;
+    color: #15262B;
+    letter-spacing: -0.005em;
   }
 
   /* Accessible focus indicators */
@@ -108,7 +181,7 @@
 
   .surface-card:hover {
     border-color: #C7C0B0;
-    box-shadow: 0 4px 12px -2px rgba(21, 38, 43, 0.06), 0 2px 4px -2px rgba(21, 38, 43, 0.03);
+    box-shadow: 0 4px 12px -2px rgba(21, 38, 43, 0.05), 0 2px 4px -2px rgba(21, 38, 43, 0.03);
   }
 
   /* Segmented control container */
@@ -121,19 +194,18 @@
     border: 1px solid #D6D0C2;
   }
 
-  /* Segmented button item */
+  /* Segmented button item (Rule 6: 13px inside 14px card context) */
   .seg-btn {
-    padding: 5px 12px;
+    padding: 6px 12px;
     border-radius: 6px;
     font-size: 13px;
     font-weight: 500;
     color: #5C6A68;
-    transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                transform 120ms ease;
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 150ms ease-out;
     white-space: nowrap;
-    user-select: none;
   }
 
   .seg-btn:hover {
@@ -142,24 +214,24 @@
   }
 
   .seg-btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 
   .seg-on {
     background-color: #FFFFFF !important;
     color: #15262B !important;
-    font-weight: 600;
     box-shadow: 0 1px 3px rgba(21, 38, 43, 0.08), 0 1px 2px rgba(21, 38, 43, 0.04);
   }
 
   /* Form input field */
   .field {
-    height: 36px;
+    height: 38px;
     border-radius: 8px;
     border: 1px solid #D6D0C2;
     background-color: #FFFFFF;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 400;
     color: #15262B;
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -173,14 +245,13 @@
     box-shadow: 0 0 0 1px #0F5F58;
   }
 
-  /* Range slider */
   .range {
     accent-color: #0F766E;
   }
 
-  /* Button press scale micro-interaction */
+  /* Button press scale micro-interaction (0.96 over 150ms) */
   .btn-press {
-    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    transition: transform 150ms ease-out,
                 background-color 150ms ease,
                 border-color 150ms ease,
                 color 150ms ease,
@@ -191,61 +262,60 @@
     transform: scale(0.96);
   }
 
-  /* Accessible tooltip */
-  .tip {
-    position: absolute;
-    top: calc(100% + 8px);
-    z-index: 30;
-    width: 280px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background-color: #15262B;
-    color: #FBFAF6;
-    padding: 10px 14px;
-    font-size: 12px;
-    line-height: 1.45;
-    box-shadow: 0 14px 34px -8px rgba(19, 43, 50, 0.45), 0 4px 12px -2px rgba(19, 43, 50, 0.25);
+  /* Video pattern: Arrow Shift Button micro-interaction */
+  .btn-arrow .arrow-icon {
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-arrow:hover .arrow-icon {
+    transform: translateX(3px);
+  }
+
+  /* Video pattern: Navigation Dropdown popover */
+  .nav-dropdown {
     opacity: 0;
+    transform: translateY(-6px) scale(0.98);
     pointer-events: none;
-    transform: translateY(-4px) scale(0.98);
-    transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
-                transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .group:hover > .tip,
-  .group:focus-within > .tip {
+  .nav-dropdown[data-open='true'] {
     opacity: 1;
-    pointer-events: auto;
     transform: translateY(0) scale(1);
+    pointer-events: auto;
   }
 
-  /* WindField decorative animated streamline */
-  .wf-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: wf-draw 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  /* Video pattern: Reveal Hero entrance */
+  .hero-reveal {
+    animation: hero-enter 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
-@keyframes wf-draw {
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 /* Reduced motion honoring */
 @media (prefers-reduced-motion: reduce) {
-  .wf-line {
+  .hero-reveal {
     animation: none !important;
-    stroke-dashoffset: 0 !important;
   }
 
   .btn-press:active:not(:disabled),
-  .seg-btn:active:not(:disabled) {
+  .seg-btn:active:not(:disabled),
+  .btn-arrow:hover .arrow-icon {
     transform: none !important;
   }
 
-  .tip {
+  .nav-dropdown {
     transform: none !important;
     transition: opacity 150ms ease !important;
   }

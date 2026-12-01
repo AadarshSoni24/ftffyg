@@ -1,5 +1,5 @@
 // frontend/src/components/Controls.jsx
-import { Calendar, Clock, RotateCcw, Sliders } from 'lucide-react'
+import { Calendar, Clock, RotateCcw } from 'lucide-react'
 
 const CUTOFFS = [6, 9, 12, 15]
 const HORIZON_PRESETS = [6, 12, 24, 36, 48]
@@ -17,32 +17,28 @@ export default function Controls({ params, set, reset }) {
   const presets = [
     { label: 'Focus day', from: params.focus, to: params.focus },
     { label: 'Focus week', from: shift(params.focus, -3), to: shift(params.focus, 3) },
-    { label: 'All 31 delivery days', from: MIN_DELIVERY, to: MAX_DELIVERY },
+    { label: 'All 31 days', from: MIN_DELIVERY, to: MAX_DELIVERY },
   ]
 
   const handleRadiogroupKeyDown = (e, currentMode) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault()
       const nextMode = currentMode === 'dayahead' ? 'fixed' : 'dayahead'
       set(nextMode === 'fixed' && params.mode !== 'fixed' ? { mode: nextMode, horizon: 24 } : { mode: nextMode })
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      const prevMode = currentMode === 'dayahead' ? 'fixed' : 'dayahead'
-      set(prevMode === 'fixed' && params.mode !== 'fixed' ? { mode: prevMode, horizon: 24 } : { mode: prevMode })
     }
   }
 
   return (
     <section
       aria-label="Analysis controls"
-      className="surface-card flex flex-wrap items-end justify-between gap-x-8 gap-y-5 p-5 sm:p-6"
+      className="surface-card body-card flex flex-wrap items-end justify-between gap-x-8 gap-y-5 p-6"
     >
       <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
-        {/* Delivery Date Range Fieldset */}
+        {/* Delivery Date Range */}
         <fieldset className="min-w-0">
-          <legend className="label flex items-center gap-1.5 text-[#15262B]">
-            <Calendar size={13} className="text-[#0F766E]" aria-hidden="true" />
-            <span>Delivery date range (2 Jan – 1 Feb 2026)</span>
+          <legend className="label flex items-center gap-1.5">
+            <Calendar size={14} className="text-[#0F766E]" aria-hidden="true" />
+            <span>Delivery range</span>
           </legend>
           <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
             <div className="seg" role="group" aria-label="Date range quick presets">
@@ -73,9 +69,9 @@ export default function Controls({ params, set, reset }) {
                 max={params.to}
                 value={params.from}
                 onChange={(e) => e.target.value && set({ from: e.target.value })}
-                className="field num font-medium shadow-sm"
+                className="field num text-[16px] sm:text-[14px]"
               />
-              <span className="text-[#5C6A68] px-0.5" aria-hidden="true">
+              <span className="px-0.5 text-[#5C6A68]" aria-hidden="true">
                 –
               </span>
               <label className="sr-only" htmlFor="date-to">
@@ -88,23 +84,19 @@ export default function Controls({ params, set, reset }) {
                 max={MAX_DELIVERY}
                 value={params.to}
                 onChange={(e) => e.target.value && set({ to: e.target.value })}
-                className="field num font-medium shadow-sm"
+                className="field num text-[16px] sm:text-[14px]"
               />
             </div>
           </div>
         </fieldset>
 
-        {/* Forecast Vintage Mode Fieldset */}
+        {/* Forecast Vintage Mode */}
         <fieldset>
-          <legend className="label flex items-center gap-1.5 text-[#15262B]">
-            <Clock size={13} className="text-[#0F766E]" aria-hidden="true" />
-            <span>Forecast vintage methodology</span>
+          <legend className="label flex items-center gap-1.5">
+            <Clock size={14} className="text-[#0F766E]" aria-hidden="true" />
+            <span>Forecast mode</span>
           </legend>
-          <div
-            className="seg mt-2.5"
-            role="radiogroup"
-            aria-label="Vintage methodology"
-          >
+          <div className="seg mt-2.5" role="radiogroup" aria-label="Vintage methodology">
             {[
               ['dayahead', 'Day-ahead'],
               ['fixed', 'Fixed horizon'],
@@ -131,22 +123,21 @@ export default function Controls({ params, set, reset }) {
         </fieldset>
 
         {/* Dynamic Parameter: Cutoff or Horizon */}
-        <div className="min-w-[240px] flex-1 sm:flex-none">
+        <div className="min-w-[230px] flex-1 sm:flex-none">
           {params.mode === 'dayahead' ? (
             <>
-              <label htmlFor="cutoff-select" className="label flex items-center justify-between text-[#15262B]">
-                <span>Decision cutoff (D−1)</span>
-                <span className="font-mono text-[10px] text-[#5C6A68]">UTC</span>
+              <label htmlFor="cutoff-select" className="label block">
+                Decision cutoff (D−1 UTC)
               </label>
               <select
                 id="cutoff-select"
                 value={params.cutoff}
                 onChange={(e) => set({ cutoff: Number(e.target.value) })}
-                className="field num mt-2.5 block w-full shadow-sm cursor-pointer sm:w-[240px]"
+                className="field num mt-2.5 block w-full cursor-pointer text-[16px] sm:w-[230px] sm:text-[14px]"
               >
                 {CUTOFFS.map((c) => (
                   <option key={c} value={c}>
-                    {String(c).padStart(2, '0')}:00 UTC on D−1 {c === 9 ? '(Standard UK gate)' : ''}
+                    {String(c).padStart(2, '0')}:00 UTC on D−1 {c === 9 ? '(Standard gate)' : ''}
                   </option>
                 ))}
               </select>
@@ -154,10 +145,10 @@ export default function Controls({ params, set, reset }) {
           ) : (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <label htmlFor="horizon-slider" className="label text-[#15262B]">
+                <label htmlFor="horizon-slider" className="label">
                   Forecast horizon
                 </label>
-                <output htmlFor="horizon-slider" className="num text-[13px] font-semibold text-[#0F766E]">
+                <output htmlFor="horizon-slider" className="num text-[14px] font-medium text-[#0F766E]">
                   {params.horizon} h ahead
                 </output>
               </div>
@@ -181,9 +172,9 @@ export default function Controls({ params, set, reset }) {
                     key={h}
                     type="button"
                     onClick={() => set({ horizon: h })}
-                    className={`focus-ring btn-press rounded px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
+                    className={`focus-ring btn-press btn-card rounded px-2 py-0.5 transition-colors ${
                       params.horizon === h
-                        ? 'bg-[#0F766E] font-semibold text-white'
+                        ? 'bg-[#0F766E] text-white'
                         : 'text-[#5C6A68] hover:bg-[#EAE6DA] hover:text-[#15262B]'
                     }`}
                   >
@@ -196,18 +187,14 @@ export default function Controls({ params, set, reset }) {
         </div>
       </div>
 
-      {/* Reset Defaults Action */}
+      {/* Reset Action (Rule 6: 13px inside 14px card) */}
       <button
         type="button"
         onClick={reset}
-        className="focus-ring btn-press group inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-white px-3.5 py-2 text-[12px] font-medium text-[#5C6A68] shadow-sm hover:border-[#15262B] hover:text-[#15262B]"
+        className="focus-ring btn-press btn-card inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-white px-3.5 py-2 text-[#5C6A68] shadow-xs hover:border-[#15262B] hover:text-[#15262B]"
       >
-        <RotateCcw
-          size={13}
-          className="transition-transform duration-300 group-hover:-rotate-90 text-[#0F766E]"
-          aria-hidden="true"
-        />
-        <span>Reset defaults</span>
+        <RotateCcw size={13} className="text-[#0F766E]" aria-hidden="true" />
+        <span>Reset</span>
       </button>
     </section>
   )

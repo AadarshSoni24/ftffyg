@@ -37,18 +37,16 @@ export default function App() {
         n.to = MAX_DELIVERY
       } else if (n.focus < n.from) n.focus = n.from
       else if (n.focus > n.to) n.focus = n.to
-
-      // Create screen-reader friendly update announcement
-      if (patch.focus) {
-        setLiveAnnouncement(`Focus day updated to ${isoShort(patch.focus)} 2026.`)
-      } else if (patch.from || patch.to) {
-        setLiveAnnouncement(`Date range updated to ${isoShort(n.from)} through ${isoShort(n.to)}.`)
-      } else if (patch.mode || patch.cutoff || patch.horizon) {
-        setLiveAnnouncement(`Forecast parameters updated.`)
-      }
-
       return n
     })
+
+    if (patch.focus) {
+      setLiveAnnouncement(`Focus day updated to ${isoShort(patch.focus)} 2026.`)
+    } else if (patch.from || patch.to) {
+      setLiveAnnouncement('Date range updated.')
+    } else if (patch.mode || patch.cutoff !== undefined || patch.horizon !== undefined) {
+      setLiveAnnouncement('Forecast parameters updated.')
+    }
   }, [])
 
   // Sync document title with active analysis state
@@ -104,7 +102,7 @@ export default function App() {
     const noForecast = view.coverage && view.coverage.noForecast === view.coverage.total
     body = (
       <div
-        className={`grid grid-cols-[minmax(0,1fr)] gap-6 transition-opacity duration-200 ${
+        className={`grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12 transition-opacity duration-200 ${
           status === 'refreshing' ? 'opacity-80' : 'opacity-100'
         }`}
         aria-busy={status === 'refreshing'}
@@ -124,10 +122,10 @@ export default function App() {
           <>
             {view.stats && <Metrics view={view} params={params} scopeLabel={scopeLabel} />}
             <MainChart view={view} params={params} chip={chip} onFocus={(focus) => set({ focus })} />
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
+            <section aria-label="Supporting error diagnostics" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
               <HorizonChart view={view} params={params} />
               <ErrorHistogram view={view} />
-            </div>
+            </section>
           </>
         )}
       </div>
@@ -149,7 +147,7 @@ export default function App() {
         {liveAnnouncement}
       </div>
 
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-5 py-7 sm:px-8 lg:gap-12 lg:px-12 lg:py-10">
         <Header />
         <main id="main-content" tabIndex={-1} className="outline-none">
           {body}

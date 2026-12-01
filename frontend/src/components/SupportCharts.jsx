@@ -19,13 +19,13 @@ const axis = { tick: { fill: '#5C6A68', fontSize: 12 }, tickLine: false }
 
 function Card({ title, sub, children, foot }) {
   return (
-    <section className="surface-card flex flex-col justify-between p-5 sm:p-6" aria-label={title}>
+    <section className="surface-card body-card flex flex-col justify-between p-6" aria-label={title}>
       <div>
-        <h3 className="display text-[22px] text-[#15262B]">{title}</h3>
-        <p className="mt-1 text-[13px] text-[#5C6A68]">{sub}</p>
+        <h3 className="card-title text-[#15262B]">{title}</h3>
+        <p className="body-card mt-1.5 text-[#5C6A68]">{sub}</p>
         <div className="mt-5 h-[270px]">{children}</div>
       </div>
-      {foot && <p className="mt-3 border-t border-[#E4DFD2] pt-2.5 text-[12px] text-[#5C6A68]">{foot}</p>}
+      {foot && <p className="body-card mt-4 border-t border-[#E4DFD2] pt-3 text-[#5C6A68]">{foot}</p>}
     </section>
   )
 }
@@ -64,12 +64,12 @@ export function HorizonChart({ view, params }) {
               if (!active || !payload?.length) return null
               const b = payload[0].payload
               return (
-                <div className="surface-card p-3 text-[12px] shadow-lg border-[#D6D0C2] bg-[#FBFAF6]">
-                  <p className="font-semibold text-[#15262B]">{b.from}–{b.to} h ahead</p>
-                  <p className="mt-1 text-[#0F766E] font-medium">
+                <div className="surface-card body-card border-[#D6D0C2] bg-[#FBFAF6] p-3 shadow-lg">
+                  <p className="font-medium text-[#15262B]">{b.from}–{b.to} h ahead</p>
+                  <p className="mt-1 text-[#0F766E]">
                     MAE: {b.mae != null ? `${mw(b.mae)} MW` : 'No samples'}
                   </p>
-                  <p className="text-[11px] text-[#5C6A68] mt-0.5">{mw(b.n)} forecast–actual pairs</p>
+                  <p className="mt-0.5 text-[13px] text-[#5C6A68]">{mw(b.n)} forecast–actual pairs</p>
                 </div>
               )
             }}
@@ -91,7 +91,7 @@ export function HorizonChart({ view, params }) {
 }
 
 export function ErrorHistogram({ view }) {
-  const { bins = [], limit = 4000 } = view.histogram || {}
+  const { bins = [], limit = 5000 } = view.histogram || {}
   const mean = view.stats?.bias
   return (
     <Card
@@ -100,17 +100,17 @@ export function ErrorHistogram({ view }) {
       foot={`500 MW bins. Outer bars include errors beyond ±${mw(limit)} MW. Dashed line: mean error ${signedMw(mean)} MW.`}
     >
       <div className="flex h-full flex-col">
-        <div className="flex justify-between pl-12 pr-2 text-[12px] font-medium">
-          <span className="flex items-center gap-1 text-[#2D6A4F]">
+        <div className="flex justify-between pl-12 pr-2 text-[13px]">
+          <span className="flex items-center gap-1.5 text-[#2D6A4F]">
             <span className="size-2 rounded-full bg-[#2D6A4F]" />
             <span>Forecast too low (under)</span>
           </span>
-          <span className="flex items-center gap-1 text-[#A4505B]">
+          <span className="flex items-center gap-1.5 text-[#A4505B]">
             <span>Forecast too high (over)</span>
             <span className="size-2 rounded-full bg-[#A4505B]" />
           </span>
         </div>
-        <div className="min-h-0 flex-1 mt-2">
+        <div className="mt-2 min-h-0 flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={bins} margin={{ top: 10, right: 8, bottom: 0, left: 0 }} barCategoryGap={1}>
               <CartesianGrid stroke="#E4DFD2" vertical={false} />
@@ -118,7 +118,7 @@ export function ErrorHistogram({ view }) {
                 dataKey="mid"
                 type="number"
                 domain={[-limit, limit]}
-                ticks={[-4000, -2000, 0, 2000, 4000]}
+                ticks={[-5000, -2500, 0, 2500, 5000]}
                 {...axis}
                 axisLine={{ stroke: '#D6D0C2' }}
                 tickFormatter={(v) => signedMw(v)}
@@ -131,16 +131,16 @@ export function ErrorHistogram({ view }) {
                   if (!active || !payload?.length) return null
                   const b = payload[0].payload
                   const rangeLabel =
-                    b.overflow === 'low' || b.x0 === -Infinity || b.x0 <= -limit
+                    b.overflow === 'low' || b.x0 <= -limit
                       ? `≤ −${mw(limit)} MW`
-                      : b.overflow === 'high' || b.x1 === Infinity || b.x0 >= limit
+                      : b.overflow === 'high' || b.x1 >= limit
                       ? `≥ +${mw(limit)} MW`
                       : `${signedMw(b.x0)} to ${signedMw(b.x1)} MW`
                   const isLow = b.mid < 0
                   return (
-                    <div className="surface-card p-3 text-[12px] shadow-lg border-[#D6D0C2] bg-[#FBFAF6]">
-                      <p className="font-semibold text-[#15262B]">{rangeLabel}</p>
-                      <p className={`font-medium mt-1 ${isLow ? 'text-[#2D6A4F]' : 'text-[#A4505B]'}`}>
+                    <div className="surface-card body-card border-[#D6D0C2] bg-[#FBFAF6] p-3 shadow-lg">
+                      <p className="font-medium text-[#15262B]">{rangeLabel}</p>
+                      <p className={`mt-1 ${isLow ? 'text-[#2D6A4F]' : 'text-[#A4505B]'}`}>
                         {b.count} half-hours · forecast {isLow ? 'under (too low)' : 'over (too high)'}
                       </p>
                     </div>
@@ -152,7 +152,7 @@ export function ErrorHistogram({ view }) {
                   <Cell
                     key={b.mid}
                     fill={b.mid < 0 ? '#6CA58C' : '#D18794'}
-                    className="hover:opacity-85 transition-opacity"
+                    className="transition-opacity hover:opacity-85"
                   />
                 ))}
               </Bar>
@@ -163,7 +163,7 @@ export function ErrorHistogram({ view }) {
                   stroke="#15262B"
                   strokeDasharray="4 3"
                   strokeWidth={1.5}
-                  label={{ value: 'Mean', fill: '#15262B', fontSize: 11, position: 'top' }}
+                  label={{ value: 'Mean', fill: '#15262B', fontSize: 12, position: 'top' }}
                 />
               )}
             </BarChart>

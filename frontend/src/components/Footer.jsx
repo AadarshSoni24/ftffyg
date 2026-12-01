@@ -1,57 +1,53 @@
 // frontend/src/components/Footer.jsx
-import { ChevronDown, ExternalLink, ShieldCheck } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { SOURCE } from '../api.js'
 
 export default function Footer() {
   return (
-    <footer role="contentinfo" className="mt-4 grid gap-4 border-t border-[#D6D0C2] pt-6 text-[12px] leading-[1.6] text-[#5C6A68]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <footer role="contentinfo" className="grid gap-5 border-t border-[#D6D0C2] pt-8 text-[#5C6A68]">
+      <div className="body-outside flex flex-wrap items-center justify-between gap-3">
         <p>
-          Data sources: official Elexon BMRS <span className="font-mono font-medium text-[#15262B]">{SOURCE.datasets.join(' & ')}</span>.
-          Resolution: 30-minute settlement periods, UTC.
+          Data sources: Elexon BMRS {SOURCE.datasets.join(' & ')}. 30-minute settlement periods in UTC.
         </p>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#0F766E]">
-          <ShieldCheck size={14} aria-hidden="true" />
-          <span>Deterministically reconciled backend</span>
-        </span>
+        <p>Reconciled backend metrics</p>
       </div>
 
-      <details className="group surface-card overflow-hidden rounded-xl border border-[#D6D0C2] bg-[#FBFAF6]">
-        <summary className="focus-ring flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-[13px] font-semibold text-[#15262B] transition-colors hover:bg-[#EAE6DA]/40">
-          <span>Methodology & Scope Boundaries</span>
+      <details className="group surface-card body-card overflow-hidden rounded-xl border border-[#D6D0C2] bg-[#FBFAF6]">
+        <summary className="focus-ring flex cursor-pointer list-none items-center justify-between px-6 py-4 text-[#15262B] transition-colors hover:bg-[#EAE6DA]/40">
+          <span className="card-title">Methodology and scope boundaries</span>
           <ChevronDown
             size={16}
             className="text-[#5C6A68] transition-transform duration-200 group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
-        <div className="border-t border-[#E4DFD2] px-5 py-4 bg-[#FBFAF6]">
-          <ul className="grid list-disc gap-2 pl-5 text-[12px] text-[#435150]">
+        <div className="border-t border-[#E4DFD2] bg-[#FBFAF6] px-6 py-5">
+          <ul className="body-card grid list-disc gap-2.5 pl-5 text-[#384A48]">
             <li>
-              <strong>Scope:</strong> Evaluates delivery days whose Day D−1 procurement decision falls in January 2026: 2 January 2026 through 1 February 2026 (31 delivery days, 1,488 half-hours total).
+              <strong className="font-medium text-[#15262B]">Scope:</strong> Delivery days whose Day D−1 procurement decision falls in January 2026: 2 January 2026 through 1 February 2026 (31 days, 1,488 half-hours).
             </li>
             <li>
-              <strong>Day-Ahead Decision Rule:</strong> For any delivery half-hour target time <em>t</em> on Day D, the procurement cutoff <em>c</em> is 09:00 UTC on Day D−1. The forecast assigned is the latest WINDFOR run with publishTime ≤ <em>c</em>.
+              <strong className="font-medium text-[#15262B]">Day-ahead decision rule:</strong> For delivery half-hour target time <em>t</em> on Day D, the default cutoff <em>c</em> is 09:00 UTC on Day D−1, selecting the latest WINDFOR run with publishTime ≤ <em>c</em>.
             </li>
             <li>
-              <strong>Fixed Horizon Mode:</strong> Evaluates the latest forecast published at least <em>h</em> hours before delivery start (publishTime ≤ <em>t − h</em>).
+              <strong className="font-medium text-[#15262B]">Fixed horizon mode:</strong> Selects the latest forecast published at least <em>h</em> hours before delivery start (publishTime ≤ <em>t − h</em>).
             </li>
             <li>
-              <strong>Error Sign Convention:</strong> Signed error <em>e = forecast − actual</em>. Positive error indicates over-forecast (forecast exceeded metered generation); negative error indicates under-forecast.
+              <strong className="font-medium text-[#15262B]">Error sign convention:</strong> Signed error <em>e = forecast − actual</em>. Positive values indicate over-forecasting; negative values indicate under-forecasting.
             </li>
             <li>
-              <strong>Metrics:</strong> MAE = mean(|e|); RMSE = √(mean(e²)); Bias = mean(e); P90 = 90th percentile of |e| (nearest-rank).
+              <strong className="font-medium text-[#15262B]">Metrics:</strong> MAE = mean(|e|); RMSE = √(mean(e²)); Bias = mean(e); P90 = 90th percentile of |e| (linear interpolation).
             </li>
             <li>
-              <strong>Single Source of Truth:</strong> All metrics, histograms, and daily summaries are computed deterministically on the backend and mathematically reconciled.
+              <strong className="font-medium text-[#15262B]">Single source of truth:</strong> All metrics, histograms, and daily breakdowns are computed deterministically on the backend.
             </li>
           </ul>
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-[#7A8A84]">
-        <span>UK Wind Forecast Monitor · Electricity Day-Ahead Procurement Analytics</span>
-        <span>All timestamps recorded in Coordinated Universal Time (UTC)</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5C6A68]">
+        <span>UK Wind Forecast Monitor · Day-Ahead Procurement Analytics</span>
+        <span>All timestamps in UTC</span>
       </div>
     </footer>
   )
