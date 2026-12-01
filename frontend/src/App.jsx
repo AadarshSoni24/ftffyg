@@ -86,51 +86,7 @@ export default function App() {
       : `Fixed horizon · ${params.horizon} h ahead`
   const scopeLabel = params.from === params.to ? 'Focus day' : 'Analysis range'
 
-  let body
-  if (status === 'error') {
-    body = (
-      <ErrorState
-        onRetry={() => {
-          setStatus('loading')
-          setRetryTick((t) => t + 1)
-        }}
-      />
-    )
-  } else if (!view) {
-    body = <Skeleton />
-  } else {
-    const noForecast = view.coverage && view.coverage.noForecast === view.coverage.total
-    body = (
-      <div
-        className={`grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12 transition-opacity duration-200 ${
-          status === 'refreshing' ? 'opacity-80' : 'opacity-100'
-        }`}
-        aria-busy={status === 'refreshing'}
-      >
-        <Hero
-          view={view}
-          params={params}
-          onFocus={(focus) => set({ focus })}
-          modeLabel={params.mode === 'dayahead' ? 'Day-ahead' : `${params.horizon} h ahead`}
-        />
-        <Controls params={params} set={set} reset={reset} />
-        {view.empty ? (
-          <EmptyState message="No data for the selected range" onReset={reset} />
-        ) : noForecast ? (
-          <EmptyState message="No forecasts available before this cutoff" onReset={reset} />
-        ) : (
-          <>
-            {view.stats && <Metrics view={view} params={params} scopeLabel={scopeLabel} />}
-            <MainChart view={view} params={params} chip={chip} onFocus={(focus) => set({ focus })} />
-            <section aria-label="Supporting error diagnostics" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-              <HorizonChart view={view} params={params} />
-              <ErrorHistogram view={view} />
-            </section>
-          </>
-        )}
-      </div>
-    )
-  }
+  const noForecast = view?.coverage && view.coverage.noForecast === view.coverage.total
 
   return (
     <div className="min-h-screen bg-[#F1EEE7] text-[#15262B]">
@@ -147,10 +103,63 @@ export default function App() {
         {liveAnnouncement}
       </div>
 
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-5 py-7 sm:px-8 lg:gap-12 lg:px-12 lg:py-10">
-        <Header />
+      {/* Full-bleed photographic Hero with integrated top Header (when data is ready) */}
+      {status !== 'error' && view && (
+        <Hero
+          view={view}
+          params={params}
+          onFocus={(focus) => set({ focus })}
+          modeLabel={params.mode === 'dayahead' ? 'Day-ahead' : `${params.horizon} h ahead`}
+        />
+      )}
+
+      {/* Standalone header only when loading initial skeleton or in error state */}
+      {(status === 'error' || !view) && (
+        <div className="mx-auto max-w-[1360px] px-5 pt-7 sm:px-8 lg:px-12 lg:pt-8">
+          <Header variant="standalone" />
+        </div>
+      )}
+
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-5 py-10 sm:px-8 lg:gap-12 lg:px-12 lg:py-12">
         <main id="main-content" tabIndex={-1} className="outline-none">
-          {body}
+          {status === 'error' ? (
+            <ErrorState
+              onRetry={() => {
+                setStatus('loading')
+                setRetryTick((t) => t + 1)
+              }}
+            />
+          ) : !view ? (
+            <Skeleton />
+          ) : (
+            <div
+              className={`grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12 transition-opacity duration-200 ${
+                status === 'refreshing' ? 'opacity-80' : 'opacity-100'
+              }`}
+              aria-busy={status === 'refreshing'}
+            >
+              <div id="analysis-controls" className="scroll-mt-6">
+                <Controls params={params} set={set} reset={reset} />
+              </div>
+
+              {view.empty ? (
+                <EmptyState message="No data for the selected range" onReset={reset} />
+              ) : noForecast ? (
+                <EmptyState message="No forecasts available before this cutoff" onReset={reset} />
+              ) : (
+                <>
+                  {view.stats && <Metrics view={view} params={params} scopeLabel={scopeLabel} />}
+                  <div id="forecast-chart" className="scroll-mt-6">
+                    <MainChart view={view} params={params} chip={chip} onFocus={(focus) => set({ focus })} />
+                  </div>
+                  <section aria-label="Supporting error diagnostics" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
+                    <HorizonChart view={view} params={params} />
+                    <ErrorHistogram view={view} />
+                  </section>
+                </>
+              )}
+            </div>
+          )}
         </main>
         <Footer />
       </div>
