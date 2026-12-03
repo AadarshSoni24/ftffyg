@@ -39,13 +39,13 @@ export default function Controls({ params, set, reset }: ControlsProps) {
   return (
     <section
       aria-label="Analysis controls"
-      className="body-card flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 sm:px-8 lg:px-10"
+      className="body-card flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-5 sm:px-8 sm:py-6 lg:px-10"
     >
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-end gap-x-8 gap-y-5">
         {/* Delivery Date Range */}
-        <fieldset className="min-w-0">
+        <fieldset className="min-w-0 max-w-full">
           <legend className="label flex items-center gap-1.5">
-            <Calendar size={14} className="text-[var(--accent-solid)]" aria-hidden="true" />
+            <Calendar size={14} className="shrink-0 text-[var(--accent-solid)]" aria-hidden="true" />
             <span>Delivery range</span>
           </legend>
           <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
@@ -66,7 +66,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
               })}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <label className="sr-only" htmlFor="date-from">
                 From delivery date
               </label>
@@ -77,7 +77,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
                 max={params.to}
                 value={params.from}
                 onChange={(e) => e.target.value && set({ from: e.target.value })}
-                className="field num text-[16px] sm:text-[14px]"
+                className="field num min-w-0 text-[1rem] sm:text-[0.875rem]"
               />
               <span className="px-0.5 text-[var(--text-secondary)]" aria-hidden="true">
                 –
@@ -92,16 +92,16 @@ export default function Controls({ params, set, reset }: ControlsProps) {
                 max={MAX_DELIVERY}
                 value={params.to}
                 onChange={(e) => e.target.value && set({ to: e.target.value })}
-                className="field num text-[16px] sm:text-[14px]"
+                className="field num min-w-0 text-[1rem] sm:text-[0.875rem]"
               />
             </div>
           </div>
         </fieldset>
 
         {/* Forecast Mode */}
-        <fieldset>
+        <fieldset className="min-w-0 max-w-full">
           <legend className="label flex items-center gap-1.5">
-            <Clock size={14} className="text-[var(--accent-solid)]" aria-hidden="true" />
+            <Clock size={14} className="shrink-0 text-[var(--accent-solid)]" aria-hidden="true" />
             <span>Forecast mode</span>
           </legend>
           <div className="seg mt-2.5" role="radiogroup" aria-label="Vintage methodology">
@@ -133,7 +133,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
         </fieldset>
 
         {/* Dynamic Parameter: Cutoff or Horizon */}
-        <div className="min-w-[270px] flex-1 sm:flex-none">
+        <div className="w-full min-w-0 sm:w-auto sm:min-w-[17rem]">
           {params.mode === 'dayahead' ? (
             <>
               <label htmlFor="cutoff-select" className="label block">
@@ -143,7 +143,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
                 id="cutoff-select"
                 value={params.cutoff}
                 onChange={(e) => set({ cutoff: Number(e.target.value) })}
-                className="field num mt-2.5 block w-full cursor-pointer text-[16px] sm:w-[270px] sm:text-[14px]"
+                className="field num mt-2.5 block w-full cursor-pointer text-[1rem] sm:w-[17rem] sm:text-[0.875rem]"
               >
                 {CUTOFFS.map((c) => (
                   <option key={c} value={c}>
@@ -158,7 +158,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
                 <label htmlFor="horizon-slider" className="label">
                   Forecast horizon
                 </label>
-                <output htmlFor="horizon-slider" className="num text-[14px] font-medium text-[var(--accent-text)]">
+                <output htmlFor="horizon-slider" className="num text-[0.875rem] font-medium text-[var(--accent-text)]">
                   {params.horizon} h ahead
                 </output>
               </div>
@@ -201,7 +201,7 @@ export default function Controls({ params, set, reset }: ControlsProps) {
       <button
         type="button"
         onClick={reset}
-        className="focus-ring btn-press btn-card inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        className="focus-ring btn-press btn-card inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
       >
         <RotateCcw size={13} className="text-[var(--accent-solid)]" aria-hidden="true" />
         <span>Reset</span>

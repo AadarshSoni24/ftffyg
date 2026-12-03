@@ -5,7 +5,7 @@ import { AlertTriangle, Info, RefreshCw, RotateCcw, Wind } from 'lucide-react'
 export function Skeleton() {
   return (
     <div
-      className="flex min-h-[calc(100dvh-75px)] w-full flex-col items-center justify-center border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6 text-center"
+      className="flex min-h-[calc(100dvh-4.75rem)] w-full flex-col items-center justify-center border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6 text-center"
       aria-busy="true"
       aria-label="Loading dashboard telemetry"
     >
@@ -16,7 +16,7 @@ export function Skeleton() {
       <p className="body-card mt-1.5 text-[var(--text-secondary)]">
         Reconciling 1,488 Elexon BMRS settlement periods in UTC
       </p>
-      <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-[var(--bg-inset)]" aria-hidden="true">
+      <div className="mt-6 h-1 w-48 max-w-full overflow-hidden rounded-full bg-[var(--bg-inset)]" aria-hidden="true">
         <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--accent-solid)] motion-reduce:animate-none" />
       </div>
     </div>

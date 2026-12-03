@@ -20,10 +20,6 @@ interface HighlightCard {
   tone: 'over' | 'under' | 'neutral'
 }
 
-/**
- * Playable lens-strip card deck derived strictly from verified daily telemetry.
- * Clicking or arrow-keying a card jumps the entire dashboard to that delivery day.
- */
 export default function HighlightsDeck({ daily, focusDate, onFocus }: HighlightsDeckProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [dragStartX, setDragStartX] = useState<number | null>(null)
@@ -37,7 +33,7 @@ export default function HighlightsDeck({ daily, focusDate, onFocus }: Highlights
     const tightest = [...daily].sort((a, b) => a.mae - b.mae)[0]
     const peakUnder = [...daily].sort((a, b) => a.bias - b.bias)[0]
 
-    const list: HighlightCard[] = [
+    return [
       {
         id: 'peak-over',
         title: 'Largest over-forecast',
@@ -71,14 +67,13 @@ export default function HighlightsDeck({ daily, focusDate, onFocus }: Highlights
         tone: peakUnder.bias < 0 ? 'under' : 'over',
       },
     ]
-    return list
   }, [daily])
 
   if (!cards.length) return null
 
   return (
     <section aria-label="Notable delivery days" className="grid w-full gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 px-4 sm:px-8 lg:px-10">
         <h3 className="section-title text-[var(--text-primary)]">Notable delivery days</h3>
         <p className="body-outside text-[var(--text-secondary)]">
           Select any card to inspect that day
@@ -98,7 +93,7 @@ export default function HighlightsDeck({ daily, focusDate, onFocus }: Highlights
         }}
         onPointerUp={() => setDragStartX(null)}
         onPointerCancel={() => setDragStartX(null)}
-        className="grid w-full cursor-grab grid-cols-1 border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] active:cursor-grabbing sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-[var(--border-subtle)] max-lg:divide-y max-lg:divide-[var(--border-subtle)]"
+        className="grid w-full cursor-grab grid-cols-1 border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] active:cursor-grabbing sm:grid-cols-2 xl:grid-cols-4 sm:max-xl:[&>*:nth-child(2n)]:border-l sm:max-xl:[&>*:nth-child(n+3)]:border-t max-sm:divide-y max-sm:divide-[var(--border-subtle)] xl:divide-x xl:divide-[var(--border-subtle)]"
       >
         {cards.map((card) => {
           const active = card.date === focusDate
@@ -116,7 +111,7 @@ export default function HighlightsDeck({ daily, focusDate, onFocus }: Highlights
               type="button"
               onClick={() => onFocus(card.date)}
               aria-pressed={active}
-              className={`focus-ring btn-press block w-full text-left px-5 py-5 sm:px-8 lg:px-7 transition-colors duration-150 ${
+              className={`focus-ring btn-press block w-full min-w-0 border-[var(--border-subtle)] px-4 py-5 text-left transition-colors duration-150 sm:px-8 xl:px-7 ${
                 active ? 'bg-[var(--bg-subtle)]' : 'hover:bg-[var(--bg-subtle)]'
               }`}
             >
@@ -124,7 +119,7 @@ export default function HighlightsDeck({ daily, focusDate, onFocus }: Highlights
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="card-title text-[var(--text-primary)]">{card.title}</span>
                   {active && (
-                    <span className="text-[13px] font-medium text-[var(--accent-text)]">Active</span>
+                    <span className="text-[0.8125rem] font-medium text-[var(--accent-text)]">Active</span>
                   )}
                 </div>
                 <p className={`kpi-value num ${metricColor}`}>{card.metric}</p>

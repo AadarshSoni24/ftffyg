@@ -16,7 +16,7 @@ interface KpiProps {
 
 function Kpi({ name, numericValue, prefix = '', helper, accent, indicator }: KpiProps) {
   return (
-    <div className="flex flex-col justify-between gap-3 border-[var(--border-subtle)] px-5 py-6 sm:px-8 lg:px-7 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(2n)]:border-l sm:max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:first-child)]:border-l">
+    <div className="flex min-w-0 flex-col justify-between gap-3 border-[var(--border-subtle)] px-4 py-5 sm:px-8 sm:py-6 xl:px-7 max-sm:[&:not(:first-child)]:border-t sm:max-xl:[&:nth-child(2n)]:border-l sm:max-xl:[&:nth-child(n+3)]:border-t xl:[&:not(:first-child)]:border-l">
       <div>
         <div className="flex items-center justify-between gap-2">
           <p className="body-card font-medium text-[var(--text-secondary)]">{name}</p>
@@ -25,7 +25,7 @@ function Kpi({ name, numericValue, prefix = '', helper, accent, indicator }: Kpi
         <p className={`kpi-value num mt-2 ${accent || 'text-[var(--text-primary)]'}`}>
           {prefix}
           <CountUp value={numericValue} formatter={mw} />
-          <span className="ml-1 text-[14px] font-normal text-[var(--text-secondary)]">MW</span>
+          <span className="ml-1 text-[0.875rem] font-normal text-[var(--text-secondary)]">MW</span>
         </p>
       </div>
       <p className="body-card text-[var(--text-secondary)]">{helper}</p>
@@ -49,12 +49,12 @@ export default function Metrics({ view, params, scopeLabel }: MetricsProps) {
   const biasLabel = isUnderforecast ? 'too low' : 'too high'
 
   const biasIndicator = isUnderforecast ? (
-    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--status-under)]">
+    <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-[var(--status-under)]">
       <ArrowDownRight size={14} aria-hidden="true" />
       <span>Under</span>
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--status-over)]">
+    <span className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-[var(--status-over)]">
       <ArrowUpRight size={14} aria-hidden="true" />
       <span>Over</span>
     </span>
@@ -62,7 +62,7 @@ export default function Metrics({ view, params, scopeLabel }: MetricsProps) {
 
   return (
     <section aria-label="Forecast error metrics" className="grid w-full gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 px-4 sm:px-8 lg:px-10">
         <h3 className="section-title text-[var(--text-primary)]">Historical forecast accuracy</h3>
         <p className="body-outside num text-[var(--text-secondary)]">
           {scopeLabel} {isoShort(params.from)}
@@ -71,10 +71,10 @@ export default function Metrics({ view, params, scopeLabel }: MetricsProps) {
         </p>
       </div>
 
-      {/* Edge-to-edge KPI + Summary split band */}
-      <div className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:grid-cols-[minmax(0,1fr)_380px] lg:divide-x lg:divide-[var(--border-subtle)] max-lg:divide-y max-lg:divide-[var(--border-subtle)]">
+      {/* Edge-to-edge KPI + Summary split band (stacks below xl so 1024px tablets have spacious 2x2 KPIs) */}
+      <div className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] xl:grid-cols-[minmax(0,1fr)_23.75rem] xl:divide-x xl:divide-[var(--border-subtle)] max-xl:divide-y max-xl:divide-[var(--border-subtle)]">
         <SpotlightCard>
-          <div className="grid h-full sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid h-full sm:grid-cols-2 xl:grid-cols-4">
             <Kpi
               name="MAE"
               numericValue={s.mae}
@@ -101,10 +101,9 @@ export default function Metrics({ view, params, scopeLabel }: MetricsProps) {
           </div>
         </SpotlightCard>
 
-        {/* Summary Card (no internal divider lines, spacing groups prose) */}
         <SpotlightCard
           as="aside"
-          className="bg-[var(--bg-subtle)] px-5 py-6 sm:px-8 lg:px-7"
+          className="bg-[var(--bg-subtle)] px-4 py-5 sm:px-8 sm:py-6 xl:px-7"
         >
           <div className="flex h-full flex-col justify-between gap-5">
             <div>
@@ -116,7 +115,7 @@ export default function Metrics({ view, params, scopeLabel }: MetricsProps) {
                     : 'Day-ahead forecasts sat above metered wind generation across the evaluated period.')}
               </p>
             </div>
-            <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">
               Descriptive evaluation of Elexon BMRS data only. No root causes asserted.
             </p>
           </div>

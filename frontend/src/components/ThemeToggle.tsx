@@ -39,22 +39,20 @@ export default function ThemeToggle({ theme, onToggle, variant = 'hero' }: Theme
   const focusClass = variant === 'hero' ? 'focus-ring-light' : 'focus-ring'
 
   return (
-    <div className="inline-flex items-center gap-2">
-      <button
-        type="button"
-        onClick={() => onToggle(isDark ? 'light' : 'dark')}
-        aria-pressed={isDark}
-        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-        className={`${focusClass} relative block h-[34px] w-[58px] overflow-hidden rounded-full border border-white/25 bg-[#050b1f] shadow-sm transition-transform duration-150 active:scale-95`}
-      >
-        <tg-eclipse
-          ref={elRef}
-          checked={isDark}
-          fill="0.92"
-          className="pointer-events-none block h-full w-full"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => onToggle(isDark ? 'light' : 'dark')}
+      aria-pressed={isDark}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className={`${focusClass} relative block h-[2.125rem] w-[3.625rem] shrink-0 overflow-hidden rounded-full border border-white/25 bg-[#050b1f] shadow-sm transition-transform duration-150 active:scale-95`}
+    >
+      <tg-eclipse
+        ref={elRef}
+        checked={isDark}
+        fill="0.92"
+        className="pointer-events-none block h-full w-full"
+        aria-hidden="true"
+      />
+    </button>
   )
 }

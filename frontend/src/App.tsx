@@ -142,7 +142,7 @@ export default function App() {
       )}
 
       {(status === 'error' || !view) && (
-        <div className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-5 sm:px-8 lg:px-10">
+        <div className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
           <Header variant="standalone" theme={theme} onToggleTheme={handleToggleTheme} />
         </div>
       )}

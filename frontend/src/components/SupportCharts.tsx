@@ -1,5 +1,5 @@
 // frontend/src/components/SupportCharts.tsx
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   Bar,
   BarChart,
@@ -20,6 +20,16 @@ import { mw, signedMw } from '../lib/format.ts'
 
 const axis = { tick: { fill: 'var(--text-secondary)', fontSize: 12 }, tickLine: false }
 
+function useCompactAxis(): boolean {
+  const [compact, setCompact] = useState(typeof window !== 'undefined' ? window.innerWidth < 480 : false)
+  useEffect(() => {
+    const onResize = () => setCompact(window.innerWidth < 480)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return compact
+}
+
 interface CardProps {
   title: string
   sub: string
@@ -29,12 +39,12 @@ interface CardProps {
 
 function Card({ title, sub, children, foot }: CardProps) {
   return (
-    <SpotlightCard as="section" className="body-card px-5 py-6 sm:px-8 lg:px-10" aria-label={title}>
+    <SpotlightCard as="section" className="body-card min-w-0 px-4 py-5 sm:px-8 sm:py-6 lg:px-10" aria-label={title}>
       <div className="flex h-full flex-col justify-between gap-4">
         <div>
           <h3 className="card-title text-[var(--text-primary)]">{title}</h3>
           <p className="body-card mt-1.5 text-[var(--text-secondary)]">{sub}</p>
-          <div className="mt-5 h-[270px]">{children}</div>
+          <div className="mt-5 h-[15.5rem] sm:h-[17rem]">{children}</div>
         </div>
         {foot && <p className="body-card pt-2 text-[var(--text-secondary)]">{foot}</p>}
       </div>
@@ -44,6 +54,9 @@ function Card({ title, sub, children, foot }: CardProps) {
 
 export function HorizonChart({ view, params }: { view: DashboardView; params: DashboardParams }) {
   const span = params.mode === 'dayahead' ? view.ageSpan : null
+  const compact = useCompactAxis()
+  const ticks = compact ? [0, 12, 24, 36, 48] : [0, 6, 12, 18, 24, 30, 36, 42, 48]
+
   return (
     <Card
       title="Error by forecast horizon"
@@ -63,12 +76,12 @@ export function HorizonChart({ view, params }: { view: DashboardView; params: Da
             dataKey="mid"
             type="number"
             domain={[0, 48]}
-            ticks={[0, 6, 12, 18, 24, 30, 36, 42, 48]}
+            ticks={ticks}
             {...axis}
             axisLine={{ stroke: 'var(--border-subtle)' }}
             tickFormatter={(v: number) => `${v} h`}
           />
-          <YAxis {...axis} axisLine={false} width={48} tickFormatter={(v: number) => mw(v)} />
+          <YAxis {...axis} axisLine={false} width={compact ? 42 : 48} tickFormatter={(v: number) => mw(v)} />
           <Tooltip
             isAnimationActive={false}
             cursor={{ stroke: 'var(--text-primary)', strokeOpacity: 0.3 }}
@@ -81,7 +94,7 @@ export function HorizonChart({ view, params }: { view: DashboardView; params: Da
                   <p className="mt-1 text-[var(--accent-text)]">
                     MAE: {b.mae != null ? `${mw(b.mae)} MW` : 'No samples'}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{mw(b.n)} forecast–actual pairs</p>
+                  <p className="mt-0.5 text-[0.8125rem] text-[var(--text-secondary)]">{mw(b.n)} forecast–actual pairs</p>
                 </div>
               )
             }}
@@ -105,6 +118,9 @@ export function HorizonChart({ view, params }: { view: DashboardView; params: Da
 export function ErrorHistogram({ view }: { view: DashboardView }) {
   const { bins = [], limit = 5000 } = view.histogram || {}
   const mean = view.stats?.bias ?? null
+  const compact = useCompactAxis()
+  const ticks = compact ? [-limit, 0, limit] : [-limit, -2500, 0, 2500, limit]
+
   return (
     <Card
       title="Forecast error distribution"
@@ -112,7 +128,7 @@ export function ErrorHistogram({ view }: { view: DashboardView }) {
       foot={`500 MW bins. Outer bars include errors beyond ±${mw(limit)} MW. Dashed line: mean error ${signedMw(mean)} MW.`}
     >
       <div className="flex h-full flex-col">
-        <div className="flex justify-between pl-12 pr-2 text-[13px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pl-1 pr-2 text-[0.8125rem] sm:pl-10">
           <span className="flex items-center gap-1.5 text-[var(--status-under)]">
             <span className="size-2 rounded-full bg-[var(--status-under)]" />
             <span>Forecast too low (under)</span>
@@ -130,12 +146,12 @@ export function ErrorHistogram({ view }: { view: DashboardView }) {
                 dataKey="mid"
                 type="number"
                 domain={[-limit, limit]}
-                ticks={[-5000, -2500, 0, 2500, 5000]}
+                ticks={ticks}
                 {...axis}
                 axisLine={{ stroke: 'var(--border-subtle)' }}
                 tickFormatter={(v: number) => signedMw(v)}
               />
-              <YAxis {...axis} axisLine={false} width={40} allowDecimals={false} />
+              <YAxis {...axis} axisLine={false} width={38} allowDecimals={false} />
               <Tooltip
                 isAnimationActive={false}
                 cursor={{ fill: 'var(--text-primary)', fillOpacity: 0.05 }}

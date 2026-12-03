@@ -51,7 +51,7 @@ function HoverCard({ active, payload }: { active?: boolean; payload?: HoverPaylo
   const isNegative = r.error != null && r.error < 0
 
   return (
-    <div className="body-card w-[270px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xl">
+    <div className="body-card w-[min(84vw,17rem)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xl">
       <p className="num font-medium text-[var(--text-primary)]">{full(r.t)}</p>
       <dl className="num mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
         <dt className="flex items-center gap-2 text-[var(--text-secondary)]">
@@ -85,7 +85,7 @@ function HoverCard({ active, payload }: { active?: boolean; payload?: HoverPaylo
             : 'Not matched'}
         </dd>
       </dl>
-      <div className="num mt-3 text-[13px] text-[var(--text-secondary)]">
+      <div className="num mt-3 text-[0.8125rem] text-[var(--text-secondary)]">
         <p>Published {r.publish ? full(r.publish) : '—'}</p>
         <p className="mt-0.5">Effective age: {hours(r.age)} ahead</p>
       </div>
@@ -130,7 +130,7 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
 
   return (
     <section aria-label="Forecast versus actual wind generation chart" className="grid w-full gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-4 px-5 sm:px-8 lg:px-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-4 px-4 sm:px-8 lg:px-10">
         <div>
           <h3 className="section-title text-[var(--text-primary)]">Forecast vs actual wind generation</h3>
           <p className="body-outside mt-1 text-[var(--text-secondary)]">
@@ -142,7 +142,7 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
       </div>
 
       {/* Edge-to-edge chart panel */}
-      <SpotlightCard className="body-card w-full border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 sm:px-8 lg:px-10">
+      <SpotlightCard className="body-card w-full border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-5 sm:px-8 sm:py-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
             <button
@@ -180,7 +180,6 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
             </button>
           </div>
 
-          {/* Plain verb-first button (zero-slop Tell #1) */}
           <button
             type="button"
             onClick={() => setShowTable((v) => !v)}
@@ -193,11 +192,11 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
           </button>
         </div>
 
-        <div className="mt-6 h-[340px] cursor-crosshair sm:h-[420px]">
+        <div className="mt-6 h-[18rem] cursor-crosshair sm:h-[23rem] lg:h-[26.25rem]">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={view.rows}
-              margin={{ top: 12, right: 10, bottom: 0, left: 0 }}
+              margin={{ top: 12, right: 8, bottom: 0, left: 0 }}
               onClick={(e) => {
                 const idx = Number(e?.activeTooltipIndex)
                 const t = Number.isFinite(idx) ? view.rows[idx]?.t : undefined
@@ -246,7 +245,7 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
                 tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
-                width={56}
+                width={width < 480 ? 46 : 56}
                 allowDataOverflow
               />
               <Tooltip
@@ -302,17 +301,17 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
           {gaps ? ` Line breaks indicate missing values (${gaps}); ` : ' Uninterpolated settlement data; '}never zeroed out.
         </p>
 
-        {/* Swiss hairline data table */}
+        {/* Swiss hairline data table (overflow-auto handles both X & Y on narrow screens) */}
         {showTable && (
           <div id="chart-data-table" className="mt-6 pt-2">
-            <div className="flex items-center justify-between pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
               <h4 className="card-title text-[var(--text-primary)]">
                 Settlement periods ({view.rows.length} half-hours)
               </h4>
-              <span className="text-[13px] text-[var(--text-secondary)]">Megawatts (MW)</span>
+              <span className="text-[0.8125rem] text-[var(--text-secondary)]">Megawatts (MW)</span>
             </div>
-            <div className="max-h-[320px] overflow-y-auto overscroll-contain border-y border-[var(--border-subtle)]">
-              <table className="w-full border-collapse bg-[var(--bg-surface)] text-left text-[13px]">
+            <div className="max-h-[20rem] overflow-auto overscroll-contain border-y border-[var(--border-subtle)]">
+              <table className="w-full min-w-[38rem] border-collapse bg-[var(--bg-surface)] text-left text-[0.8125rem]">
                 <thead className="sticky top-0 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-medium text-[var(--text-primary)]">
                   <tr>
                     <th className="px-3.5 py-2.5">Target Time (UTC)</th>
@@ -326,7 +325,7 @@ export default function MainChart({ view, params, chip, onFocus }: MainChartProp
                 <tbody className="num divide-y divide-[var(--border-subtle)]">
                   {view.rows.map((row) => (
                     <tr key={row.t} className="hover:bg-[var(--bg-subtle)]">
-                      <td className="px-3.5 py-2 text-[var(--text-primary)]">{full(row.t)}</td>
+                      <td className="whitespace-nowrap px-3.5 py-2 text-[var(--text-primary)]">{full(row.t)}</td>
                       <td className="px-3.5 py-2 text-right text-[var(--accent-text)]">
                         {row.forecast != null ? mw(row.forecast) : '—'}
                       </td>
