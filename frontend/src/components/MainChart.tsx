@@ -1,4 +1,4 @@
-// frontend/src/components/MainChart.jsx
+// frontend/src/components/MainChart.tsx
 import { useEffect, useState } from 'react'
 import {
   Area,
@@ -11,12 +11,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowRight, EyeOff, Table as TableIcon } from 'lucide-react'
-import { SpotlightCard } from './MotionPrimitives.jsx'
-import { DAY, dayMs } from '../lib/analysis.js'
-import { dayShort, full, hm, hours, mw, signedMw } from '../lib/format.js'
+import { EyeOff, Table as TableIcon } from 'lucide-react'
+import type { AlignedRow, DashboardParams, DashboardView } from '../types/dashboard.ts'
+import { SpotlightCard } from './MotionPrimitives.tsx'
+import { DAY, dayMs } from '../lib/analysis.ts'
+import { dayShort, full, hm, hours, mw, signedMw } from '../lib/format.ts'
 
-function useWidth() {
+function useWidth(): number {
   const [w, setW] = useState(typeof window !== 'undefined' ? window.innerWidth : 1440)
   useEffect(() => {
     const f = () => setW(window.innerWidth)
@@ -26,9 +27,9 @@ function useWidth() {
   return w
 }
 
-function ticksFor(start, end, width) {
+function ticksFor(start: number, end: number, width: number): number[] {
   const days = (end - start) / DAY
-  const out = []
+  const out: number[] = []
   if (days <= 1) {
     const step = width < 640 ? 6 : 3
     for (let t = start; t <= end; t += step * 3600e3) out.push(t)
@@ -40,45 +41,51 @@ function ticksFor(start, end, width) {
   return out
 }
 
-function HoverCard({ active, payload }) {
+interface HoverPayloadItem {
+  payload: AlignedRow
+}
+
+function HoverCard({ active, payload }: { active?: boolean; payload?: HoverPayloadItem[] }) {
   if (!active || !payload?.length) return null
   const r = payload[0].payload
   const isNegative = r.error != null && r.error < 0
 
   return (
-    <div className="body-card w-[270px] surface-card border-[#D6D0C2] bg-[#FBFAF6] p-4 shadow-xl">
-      <div className="flex items-center justify-between border-b border-[#E4DFD2] pb-2">
-        <p className="num font-medium text-[#15262B]">{full(r.t)}</p>
-      </div>
+    <div className="body-card w-[270px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xl">
+      <p className="num font-medium text-[var(--text-primary)]">{full(r.t)}</p>
       <dl className="num mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
-        <dt className="flex items-center gap-2 text-[#5C6A68]">
-          <span className="size-2 rounded-full bg-[#0F766E]" />
+        <dt className="flex items-center gap-2 text-[var(--text-secondary)]">
+          <span className="size-2 rounded-full bg-[var(--accent-solid)]" />
           <span>Forecast</span>
         </dt>
-        <dd className="text-right font-medium text-[#15262B]">
+        <dd className="text-right font-medium text-[var(--text-primary)]">
           {r.forecast != null ? `${mw(r.forecast)} MW` : 'Unavailable'}
         </dd>
 
-        <dt className="flex items-center gap-2 text-[#5C6A68]">
-          <span className="size-2 rounded-full bg-[#B86B12]" />
+        <dt className="flex items-center gap-2 text-[var(--text-secondary)]">
+          <span className="size-2 rounded-full bg-[var(--amber-text)]" />
           <span>Actual</span>
         </dt>
-        <dd className="text-right font-medium text-[#15262B]">
+        <dd className="text-right font-medium text-[var(--text-primary)]">
           {r.actual != null ? `${mw(r.actual)} MW` : 'Missing'}
         </dd>
 
-        <dt className="border-t border-[#E4DFD2] pt-1.5 text-[#5C6A68]">Error (F − A)</dt>
+        <dt className="pt-1 text-[var(--text-secondary)]">Error (F − A)</dt>
         <dd
-          className={`border-t border-[#E4DFD2] pt-1.5 text-right font-medium ${
-            r.error == null ? 'text-[#5C6A68]' : isNegative ? 'text-[#2D6A4F]' : 'text-[#A4505B]'
+          className={`pt-1 text-right font-medium ${
+            r.error == null
+              ? 'text-[var(--text-secondary)]'
+              : isNegative
+              ? 'text-[var(--status-under)]'
+              : 'text-[var(--status-over)]'
           }`}
         >
           {r.error != null
-            ? `${signedMw(r.error)} MW · ${isNegative ? 'too low' : 'too high'}`
+            ? `${signedMw(r.error)} MW, ${isNegative ? 'too low' : 'too high'}`
             : 'Not matched'}
         </dd>
       </dl>
-      <div className="num mt-3 border-t border-[#E4DFD2] pt-2 text-[13px] text-[#5C6A68]">
+      <div className="num mt-3 text-[13px] text-[var(--text-secondary)]">
         <p>Published {r.publish ? full(r.publish) : '—'}</p>
         <p className="mt-0.5">Effective age: {hours(r.age)} ahead</p>
       </div>
@@ -86,7 +93,14 @@ function HoverCard({ active, payload }) {
   )
 }
 
-export default function MainChart({ view, params, chip, onFocus }) {
+interface MainChartProps {
+  view: DashboardView
+  params: DashboardParams
+  chip: string
+  onFocus: (date: string) => void
+}
+
+export default function MainChart({ view, params, chip, onFocus }: MainChartProps) {
   const width = useWidth()
   const [showForecast, setShowForecast] = useState(true)
   const [showActual, setShowActual] = useState(true)
@@ -97,10 +111,10 @@ export default function MainChart({ view, params, chip, onFocus }) {
   const ticks = ticksFor(start, end, width)
   const single = end - start <= DAY
   const fStart = dayMs(params.focus)
-  const c = view.coverage || {}
+  const c = view.coverage
   const gaps = [
-    c.noActual && `${c.noActual} without metered actual`,
-    c.noForecast && `${c.noForecast} without an eligible forecast`,
+    c.noActual ? `${c.noActual} without metered actual` : '',
+    c.noForecast ? `${c.noForecast} without an eligible forecast` : '',
   ]
     .filter(Boolean)
     .join(', ')
@@ -110,47 +124,42 @@ export default function MainChart({ view, params, chip, onFocus }) {
     20000
   )
   const yMax = Math.ceil(maxDataVal / 2000) * 2000
-  const yTicks = []
+  const yTicks: number[] = []
   for (let v = 0; v <= yMax; v += 5000) yTicks.push(v)
   if (yTicks[yTicks.length - 1] !== yMax) yTicks.push(yMax)
 
   return (
     <section aria-label="Forecast versus actual wind generation chart" className="grid w-full gap-5">
-      {/* Section Header */}
       <div className="flex flex-wrap items-baseline justify-between gap-4 px-5 sm:px-8 lg:px-10">
         <div>
-          <h3 className="section-title text-[#15262B]">Forecast vs actual wind generation</h3>
-          <p className="body-outside mt-1 text-[#5C6A68]">
+          <h3 className="section-title text-[var(--text-primary)]">Forecast vs actual wind generation</h3>
+          <p className="body-outside mt-1 text-[var(--text-secondary)]">
             Half-hourly MW by UTC target time.
             {!single && ' Click any point on the chart to move the focus day.'}
           </p>
         </div>
-        <p className="body-outside text-[#0F5F58]">{chip}</p>
+        <p className="body-outside text-[var(--accent-text)]">{chip}</p>
       </div>
 
       {/* Edge-to-edge chart panel */}
-      <SpotlightCard
-        spotlightColor="rgba(15, 118, 110, 0.05)"
-        className="body-card w-full border-y border-[#D6D0C2] bg-[#FBFAF6] px-5 py-6 sm:px-8 lg:px-10"
-      >
+      <SpotlightCard className="body-card w-full border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Interactive Legend: Rule 6 (13px button text inside 14px card) */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-[#EAE6DA] p-1">
+          <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-1">
             <button
               type="button"
               onClick={() => setShowForecast((v) => !v)}
               aria-pressed={showForecast}
               className={`focus-ring btn-press btn-card flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
                 showForecast
-                  ? 'bg-white text-[#15262B] shadow-xs'
-                  : 'text-[#5C6A68] opacity-60 hover:text-[#15262B]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] opacity-60 hover:text-[var(--text-primary)]'
               }`}
             >
               <svg width="18" height="6" aria-hidden="true">
-                <line x1="0" y1="3" x2="18" y2="3" stroke="#0F766E" strokeWidth="2.5" />
+                <line x1="0" y1="3" x2="18" y2="3" stroke="var(--accent-solid)" strokeWidth="2.5" />
               </svg>
               <span>Forecast</span>
-              {!showForecast && <EyeOff size={12} className="text-[#5C6A68]" aria-hidden="true" />}
+              {!showForecast && <EyeOff size={12} className="text-[var(--text-secondary)]" aria-hidden="true" />}
             </button>
 
             <button
@@ -159,39 +168,39 @@ export default function MainChart({ view, params, chip, onFocus }) {
               aria-pressed={showActual}
               className={`focus-ring btn-press btn-card flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
                 showActual
-                  ? 'bg-white text-[#15262B] shadow-xs'
-                  : 'text-[#5C6A68] opacity-60 hover:text-[#15262B]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] opacity-60 hover:text-[var(--text-primary)]'
               }`}
             >
               <svg width="18" height="6" aria-hidden="true">
-                <line x1="0" y1="3" x2="18" y2="3" stroke="#B86B12" strokeWidth="2" strokeDasharray="4 2" />
+                <line x1="0" y1="3" x2="18" y2="3" stroke="var(--amber-text)" strokeWidth="2" strokeDasharray="4 2" />
               </svg>
               <span>Actual</span>
-              {!showActual && <EyeOff size={12} className="text-[#5C6A68]" aria-hidden="true" />}
+              {!showActual && <EyeOff size={12} className="text-[var(--text-secondary)]" aria-hidden="true" />}
             </button>
           </div>
 
+          {/* Plain verb-first button (zero-slop Tell #1) */}
           <button
             type="button"
             onClick={() => setShowTable((v) => !v)}
             aria-expanded={showTable}
             aria-controls="chart-data-table"
-            className="focus-ring btn-press btn-arrow btn-card inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-white px-3 py-1.5 text-[#15262B] shadow-xs hover:border-[#15262B]"
+            className="focus-ring btn-press btn-card inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
-            <TableIcon size={14} className="text-[#0F766E]" aria-hidden="true" />
+            <TableIcon size={14} className="text-[var(--accent-solid)]" aria-hidden="true" />
             <span>{showTable ? 'Hide table' : 'Table data'}</span>
-            <ArrowRight size={13} className="arrow-icon text-[#5C6A68]" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Chart visualization */}
         <div className="mt-6 h-[340px] cursor-crosshair sm:h-[420px]">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={view.rows}
               margin={{ top: 12, right: 10, bottom: 0, left: 0 }}
               onClick={(e) => {
-                const t = view.rows[Number(e?.activeTooltipIndex)]?.t
+                const idx = Number(e?.activeTooltipIndex)
+                const t = Number.isFinite(idx) ? view.rows[idx]?.t : undefined
                 if (t != null) {
                   onFocus(new Date(Math.floor(t / DAY) * DAY).toISOString().slice(0, 10))
                 }
@@ -199,19 +208,19 @@ export default function MainChart({ view, params, chip, onFocus }) {
             >
               <defs>
                 <linearGradient id="fc-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="var(--accent-solid)" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="var(--accent-solid)" stopOpacity="0.01" />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="#E4DFD2" vertical={false} />
+              <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
 
               {!single && (
                 <ReferenceArea
                   x1={fStart}
                   x2={fStart + DAY}
-                  fill="#15262B"
-                  fillOpacity={0.05}
-                  stroke="#0F766E"
+                  fill="var(--accent-solid)"
+                  fillOpacity={0.07}
+                  stroke="var(--accent-solid)"
                   strokeWidth={1}
                   strokeDasharray="3 3"
                   ifOverflow="hidden"
@@ -224,17 +233,17 @@ export default function MainChart({ view, params, chip, onFocus }) {
                 scale="time"
                 domain={[start, end]}
                 ticks={ticks}
-                tickFormatter={(t) => (single ? hm(t) : dayShort(t))}
-                tick={{ fill: '#5C6A68', fontSize: 12 }}
+                tickFormatter={(t: number) => (single ? hm(t) : dayShort(t))}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                 tickLine={false}
-                axisLine={{ stroke: '#D6D0C2' }}
+                axisLine={{ stroke: 'var(--border-subtle)' }}
                 tickMargin={10}
               />
               <YAxis
                 domain={[0, yMax]}
                 ticks={yTicks}
-                tickFormatter={(v) => mw(v)}
-                tick={{ fill: '#5C6A68', fontSize: 12 }}
+                tickFormatter={(v: number) => mw(v)}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
                 width={56}
@@ -242,7 +251,7 @@ export default function MainChart({ view, params, chip, onFocus }) {
               />
               <Tooltip
                 content={<HoverCard />}
-                cursor={{ stroke: '#15262B', strokeOpacity: 0.4, strokeWidth: 1.25, strokeDasharray: '4 3' }}
+                cursor={{ stroke: 'var(--text-primary)', strokeOpacity: 0.35, strokeWidth: 1.25, strokeDasharray: '4 3' }}
                 isAnimationActive={false}
                 wrapperStyle={{ outline: 'none' }}
               />
@@ -263,82 +272,82 @@ export default function MainChart({ view, params, chip, onFocus }) {
                 <Line
                   dataKey="forecast"
                   type="monotoneX"
-                  stroke="#0F766E"
+                  stroke="var(--accent-solid)"
                   strokeWidth={2.25}
                   dot={false}
                   connectNulls={false}
                   isAnimationActive={false}
-                  activeDot={{ r: 4.5, fill: '#0F766E', stroke: '#FBFAF6', strokeWidth: 2 }}
+                  activeDot={{ r: 4.5, fill: 'var(--accent-solid)', stroke: 'var(--bg-surface)', strokeWidth: 2 }}
                 />
               )}
               {showActual && (
                 <Line
                   dataKey="actual"
                   type="monotoneX"
-                  stroke="#B86B12"
+                  stroke="var(--amber-text)"
                   strokeWidth={2}
                   strokeDasharray="4 3"
                   dot={false}
                   connectNulls={false}
                   isAnimationActive={false}
-                  activeDot={{ r: 4.5, fill: '#B86B12', stroke: '#FBFAF6', strokeWidth: 2 }}
+                  activeDot={{ r: 4.5, fill: 'var(--amber-text)', stroke: 'var(--bg-surface)', strokeWidth: 2 }}
                 />
               )}
             </ComposedChart>
           </ResponsiveContainer>
         </div>
 
-        <p className="body-card mt-4 text-[#5C6A68]">
+        <p className="body-card mt-4 text-[var(--text-secondary)]">
           All {mw(view.rows.length)} half-hours drawn.
           {gaps ? ` Line breaks indicate missing values (${gaps}); ` : ' Uninterpolated settlement data; '}never zeroed out.
         </p>
 
-        {/* Accessible Data Table (Collapsible) */}
+        {/* Swiss hairline data table */}
         {showTable && (
-          <div id="chart-data-table" className="mt-5 border-t border-[#E4DFD2] pt-5">
+          <div id="chart-data-table" className="mt-6 pt-2">
             <div className="flex items-center justify-between pb-3">
-              <h4 className="card-title text-[#15262B]">
+              <h4 className="card-title text-[var(--text-primary)]">
                 Settlement periods ({view.rows.length} half-hours)
               </h4>
-              <span className="text-[13px] text-[#5C6A68]">Megawatts (MW)</span>
+              <span className="text-[13px] text-[var(--text-secondary)]">Megawatts (MW)</span>
             </div>
-            <div className="max-h-[320px] overflow-y-auto overscroll-contain rounded-lg border border-[#D6D0C2]">
-              <table className="w-full border-collapse bg-white text-left text-[13px]">
-                <thead className="sticky top-0 border-b border-[#D6D0C2] bg-[#EAE6DA] font-medium text-[#15262B]">
+            <div className="max-h-[320px] overflow-y-auto overscroll-contain border-y border-[var(--border-subtle)]">
+              <table className="w-full border-collapse bg-[var(--bg-surface)] text-left text-[13px]">
+                <thead className="sticky top-0 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-medium text-[var(--text-primary)]">
                   <tr>
-                    <th className="px-3.5 py-2">Target Time (UTC)</th>
-                    <th className="px-3.5 py-2 text-right">Forecast</th>
-                    <th className="px-3.5 py-2 text-right">Actual</th>
-                    <th className="px-3.5 py-2 text-right">Signed Error</th>
-                    <th className="px-3.5 py-2">Published</th>
-                    <th className="px-3.5 py-2 text-right">Horizon</th>
+                    <th className="px-3.5 py-2.5">Target Time (UTC)</th>
+                    <th className="px-3.5 py-2.5 text-right">Forecast</th>
+                    <th className="px-3.5 py-2.5 text-right">Actual</th>
+                    <th className="px-3.5 py-2.5 text-right">Signed Error</th>
+                    <th className="px-3.5 py-2.5">Published</th>
+                    <th className="px-3.5 py-2.5 text-right">Horizon</th>
                   </tr>
                 </thead>
-                <tbody className="num divide-y divide-[#E4DFD2]">
+                <tbody className="num divide-y divide-[var(--border-subtle)]">
                   {view.rows.map((row) => (
-                    <tr key={row.t} className="hover:bg-[#F1EEE7]/50">
-                      <td className="px-3.5 py-2 text-[#15262B]">{full(row.t)}</td>
-                      <td className="px-3.5 py-2 text-right text-[#0F766E]">
+                    <tr key={row.t} className="hover:bg-[var(--bg-subtle)]">
+                      <td className="px-3.5 py-2 text-[var(--text-primary)]">{full(row.t)}</td>
+                      <td className="px-3.5 py-2 text-right text-[var(--accent-text)]">
                         {row.forecast != null ? mw(row.forecast) : '—'}
                       </td>
-                      <td className="px-3.5 py-2 text-right text-[#B86B12]">
+                      <td className="px-3.5 py-2 text-right text-[var(--amber-text)]">
                         {row.actual != null ? mw(row.actual) : '—'}
                       </td>
                       <td
                         className={`px-3.5 py-2 text-right font-medium ${
                           row.error == null
-                            ? 'text-[#5C6A68]'
+                            ? 'text-[var(--text-secondary)]'
                             : row.error < 0
-                            ? 'text-[#2D6A4F]'
-                            : 'text-[#A4505B]'
+                            ? 'text-[var(--status-under)]'
+                            : 'text-[var(--status-over)]'
                         }`}
                       >
                         {signedMw(row.error)}
                       </td>
-                      <td className="px-3.5 py-2 text-[#5C6A68]">
+                      <td className="px-3.5 py-2 text-[var(--text-secondary)]">
                         {row.publish ? hm(row.publish) : '—'}
                       </td>
-                      <td className="px-3.5 py-2 text-right text-[#5C6A68]">
+                      <td className="px-3.5 py-2 text-right text-[var(--text-secondary)]">
                         {hours(row.age)}
                       </td>
                     </tr>

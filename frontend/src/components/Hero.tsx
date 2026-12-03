@@ -1,21 +1,32 @@
-// frontend/src/components/Hero.jsx
-import { useState } from 'react'
-import { ArrowDown, ArrowRight } from 'lucide-react'
-import Header from './Header.jsx'
-import { BlurText, CountUp, SpotlightCard } from './MotionPrimitives.jsx'
-import { dayMs } from '../lib/analysis.js'
-import { full, hm, hours, longDate, mw, dayShort } from '../lib/format.js'
+// frontend/src/components/Hero.tsx
+import { useState, type KeyboardEvent } from 'react'
+import { ArrowDown } from 'lucide-react'
+import type { DailySummary, DashboardParams, DashboardView } from '../types/dashboard.ts'
+import Header from './Header.tsx'
+import type { ThemeMode } from './ThemeToggle.tsx'
+import { BlurText, CountUp, SpotlightCard } from './MotionPrimitives.tsx'
+import { dayMs } from '../lib/analysis.ts'
+import { full, hm, hours, longDate, mw, dayShort } from '../lib/format.ts'
 
 const MAX = 22000
 
-export default function Hero({ view, params, onFocus, modeLabel }) {
+interface HeroProps {
+  view: DashboardView
+  params: DashboardParams
+  onFocus: (date: string) => void
+  modeLabel: string
+  theme: ThemeMode
+  onToggleTheme: (next: ThemeMode) => void
+}
+
+export default function Hero({ view, params, onFocus, modeLabel, theme, onToggleTheme }: HeroProps) {
   const { focus, daily = [] } = view
   const d = longDate(dayMs(params.focus))
   const pubs = focus?.publishTimesIso || focus?.publishTimes || []
   const asOf = focus?.asOfPublishTime || focus?.asOf || (pubs.length ? pubs[pubs.length - 1] : null)
-  const [hoveredDay, setHoveredDay] = useState(null)
+  const [hoveredDay, setHoveredDay] = useState<DailySummary | null>(null)
 
-  const handleDayKeyDown = (e, index) => {
+  const handleDayKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault()
       const nextIdx = Math.min(daily.length - 1, index + 1)
@@ -35,7 +46,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
 
   return (
     <section
-      className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#122227] text-[#FBFAF6]"
+      className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#0A0E12] text-[#FFFFFF]"
       aria-label="Selected delivery day overview and 31-day timeline"
     >
       {/* Full-bleed UK offshore wind photography + center-slit Reveal Hero */}
@@ -49,26 +60,27 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(100deg, rgba(13, 27, 32, 0.88) 0%, rgba(13, 27, 32, 0.66) 50%, rgba(13, 27, 32, 0.42) 100%)',
+              'linear-gradient(100deg, rgba(10, 14, 18, 0.88) 0%, rgba(10, 14, 18, 0.66) 50%, rgba(10, 14, 18, 0.42) 100%)',
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(13, 27, 32, 0.56) 0%, transparent 25%, rgba(13, 27, 32, 0.68) 100%)',
+              'linear-gradient(180deg, rgba(10, 14, 18, 0.56) 0%, transparent 25%, rgba(10, 14, 18, 0.72) 100%)',
           }}
         />
       </div>
 
-      {/* Full-viewport vertical flex column: Header top, Hero KPIs centered, 31-day strip + scroll cue anchored bottom */}
       <div className="hero-content-reveal relative flex w-full flex-1 flex-col justify-between gap-8 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
-        <Header variant="hero" />
+        <Header variant="hero" theme={theme} onToggleTheme={onToggleTheme} />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-12">
           <div>
-            <p className="eyebrow text-[#9EDAD1]">Focus delivery day · 2 Jan – 1 Feb 2026 (UTC)</p>
-            <h2 className="hero-title mt-3 text-[#FBFAF6]">
+            <p className="body-card text-[#C4D3D0]">
+              Focus delivery day, 2 Jan to 1 Feb 2026 (UTC)
+            </p>
+            <h2 className="hero-title mt-3 text-[#FFFFFF]">
               <BlurText text={`${d.dow} ${d.day} ${d.month} ${d.year}`} baseDelay={240} stagger={50} />
             </h2>
 
@@ -97,7 +109,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
 
               <div>
                 <p className="body-card text-[#C4D3D0]">Peak half-hour forecast</p>
-                <p className="kpi-value num mt-1 text-white">
+                <p className="kpi-value num mt-1 text-[#FFFFFF]">
                   <CountUp value={focus?.peak?.forecast} />
                   <span className="ml-1 text-[14px] font-normal text-[#C4D3D0]">MW</span>
                 </p>
@@ -110,45 +122,44 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
             <div className="mt-8">
               <a
                 href="#analysis-controls"
-                className="focus-ring-light btn-press btn-arrow btn-outside inline-flex items-center gap-2 rounded-full bg-[#FBFAF6] px-5 py-2.5 text-[#15262B] shadow-md hover:bg-white"
+                className="focus-ring-light btn-press btn-outside inline-flex items-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-[#11181C] shadow-md hover:bg-[#F3F5F7]"
               >
-                <span>Inspect full analysis</span>
-                <ArrowRight size={15} className="arrow-icon" aria-hidden="true" />
+                Inspect full analysis
               </a>
             </div>
           </div>
 
-          {/* Decision Context liquid-glass card */}
+          {/* Decision Context liquid-glass card (no internal divider lines, spacing groups content) */}
           <SpotlightCard
             as="dl"
             spotlightColor="rgba(94, 234, 212, 0.14)"
-            className="body-card rounded-xl border border-white/15 bg-[#0F1F24]/75 p-6 text-[#FBFAF6] shadow-xl backdrop-blur-md"
+            className="body-card rounded-xl border border-white/15 bg-[#0C1218]/75 p-6 text-[#FFFFFF] shadow-xl backdrop-blur-md"
           >
-            <div className="grid gap-4">
+            <div className="grid gap-5">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="card-title text-white">Decision context</dt>
                 <dd className="text-[13px] font-medium text-[#5EEAD4]">{modeLabel}</dd>
               </div>
               <div>
-                <dt className="text-[#B7C8C5]">As of publish time</dt>
+                <dt className="text-[#C4D3D0]">As of publish time</dt>
                 <dd className="num mt-0.5 font-medium text-white">
                   {asOf ? full(asOf) : 'No eligible forecast'}
                 </dd>
                 {pubs.length > 1 && (
-                  <dd className="mt-1 text-[13px] text-[#B7C8C5]">
+                  <dd className="mt-1 text-[13px] text-[#C4D3D0]">
                     Latest of {pubs.length} forecast runs used across this day
                   </dd>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-3.5">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-[#B7C8C5]">Effective horizon</dt>
+                  <dt className="text-[#C4D3D0]">Effective horizon</dt>
                   <dd className="num mt-0.5 font-medium text-white">
                     {focus?.effectiveHorizonRange || (focus?.ages ? `${hours(focus.ages[0])} – ${hours(focus.ages[1])}` : '—')}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#B7C8C5]">Day MAE</dt>
+                  <dt className="text-[#C4D3D0]">Day MAE</dt>
                   <dd className="num mt-0.5 font-medium text-white">
                     {focus?.stats ? `${mw(focus.stats.mae)} MW` : '—'}
                   </dd>
@@ -161,10 +172,10 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
         {/* Bottom-anchored 31-Day Timeline Focus Selector + Scroll cue */}
         <div className="relative">
           <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="eyebrow text-[#C4D3D0]">
-              Daily average (2 Jan – 1 Feb 2026) · select focus day
+            <p className="body-card text-[#C4D3D0]">
+              Daily average (2 Jan to 1 Feb 2026), select focus day
             </p>
-            <p className="hidden items-center gap-4 text-[13px] text-[#D6E2E0] sm:flex">
+            <p className="hidden items-center gap-4 text-[13px] text-[#E3EAE9] sm:flex">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2 rounded-[2px] bg-[#2DD4BF]" />
                 <span>Forecast</span>
@@ -178,30 +189,30 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
 
           {hoveredDay && (
             <div
-              className="pointer-events-none absolute -top-12 z-20 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0F1F24]/95 px-3 py-1.5 text-[12px] text-white shadow-xl backdrop-blur-md"
+              className="pointer-events-none absolute -top-12 z-20 -translate-x-1/2 rounded-lg border border-white/15 bg-[#0C1218]/95 px-3 py-1.5 text-[12px] text-white shadow-xl backdrop-blur-md"
               style={{
-                left: `${Math.max(10, Math.min(90, ((daily.findIndex((d) => d.date === hoveredDay.date) + 0.5) / daily.length) * 100))}%`,
+                left: `${Math.max(10, Math.min(90, ((daily.findIndex((item) => item.date === hoveredDay.date) + 0.5) / daily.length) * 100))}%`,
               }}
               role="tooltip"
             >
               <div className="flex items-center gap-2.5 whitespace-nowrap">
                 <span className="font-medium text-[#5EEAD4]">{dayShort(dayMs(hoveredDay.date))}</span>
-                <span>Fc: {mw(hoveredDay.avgForecast ?? hoveredDay.forecast)} MW</span>
+                <span>Fc: {mw(hoveredDay.avgForecast)} MW</span>
                 {hoveredDay.avgActual != null && (
-                  <span className="text-[#FBBF24]">Act: {mw(hoveredDay.avgActual ?? hoveredDay.actual)} MW</span>
+                  <span className="text-[#FBBF24]">Act: {mw(hoveredDay.avgActual)} MW</span>
                 )}
               </div>
             </div>
           )}
 
           <div
-            className="flex h-[82px] items-end gap-[3px] rounded-xl border border-white/15 bg-[#0F1F24]/60 p-2 backdrop-blur-md"
+            className="flex h-[82px] items-end gap-[3px] rounded-xl border border-white/15 bg-[#0C1218]/65 p-2 backdrop-blur-md"
             role="toolbar"
             aria-label="31-day timeline focus selector. Use left and right arrow keys to navigate days."
           >
             {daily.map((day, idx) => {
-              const fc = day.avgForecast ?? day.forecast
-              const act = day.avgActual ?? day.actual
+              const fc = day.avgForecast
+              const act = day.avgActual
               const sel = day.date === params.focus
               const inRange = day.date >= params.from && day.date <= params.to
               const fh = fc ? (fc / MAX) * 100 : 0
@@ -221,9 +232,7 @@ export default function Hero({ view, params, onFocus, modeLabel }) {
                   aria-pressed={sel}
                   aria-label={`${day.date}: average forecast ${mw(fc)} MW, actual ${mw(act)} MW`}
                   className={`focus-ring-light group/bar relative flex h-full min-w-0 flex-1 flex-col justify-end rounded-[4px] transition-colors duration-150 ${
-                    sel
-                      ? 'bg-white/20 ring-1 ring-[#5EEAD4]'
-                      : 'hover:bg-white/10'
+                    sel ? 'bg-white/20 ring-1 ring-[#5EEAD4]' : 'hover:bg-white/10'
                   }`}
                 >
                   <span

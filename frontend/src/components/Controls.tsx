@@ -1,29 +1,37 @@
-// frontend/src/components/Controls.jsx
+// frontend/src/components/Controls.tsx
+import type { KeyboardEvent } from 'react'
 import { Calendar, Clock, RotateCcw } from 'lucide-react'
+import type { DashboardParams, ForecastMode } from '../types/dashboard.ts'
 
-const CUTOFFS = [6, 9, 12, 15]
-const HORIZON_PRESETS = [6, 12, 24, 36, 48]
+const CUTOFFS = [6, 9, 12, 15] as const
+const HORIZON_PRESETS = [6, 12, 24, 36, 48] as const
 export const MIN_DELIVERY = '2026-01-02'
 export const MAX_DELIVERY = '2026-02-01'
 
-function shift(iso, n) {
-  const d = new Date(iso + 'T00:00:00Z')
+function shift(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)
   const s = d.toISOString().slice(0, 10)
   return s < MIN_DELIVERY ? MIN_DELIVERY : s > MAX_DELIVERY ? MAX_DELIVERY : s
 }
 
-export default function Controls({ params, set, reset }) {
+interface ControlsProps {
+  params: DashboardParams
+  set: (patch: Partial<DashboardParams>) => void
+  reset: () => void
+}
+
+export default function Controls({ params, set, reset }: ControlsProps) {
   const presets = [
     { label: 'Focus day', from: params.focus, to: params.focus },
     { label: 'Focus week', from: shift(params.focus, -3), to: shift(params.focus, 3) },
     { label: 'All 31 days', from: MIN_DELIVERY, to: MAX_DELIVERY },
   ]
 
-  const handleRadiogroupKeyDown = (e, currentMode) => {
+  const handleRadiogroupKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentMode: ForecastMode) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault()
-      const nextMode = currentMode === 'dayahead' ? 'fixed' : 'dayahead'
+      const nextMode: ForecastMode = currentMode === 'dayahead' ? 'fixed' : 'dayahead'
       set(nextMode === 'fixed' && params.mode !== 'fixed' ? { mode: nextMode, horizon: 24 } : { mode: nextMode })
     }
   }
@@ -31,13 +39,13 @@ export default function Controls({ params, set, reset }) {
   return (
     <section
       aria-label="Analysis controls"
-      className="body-card flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-[#D6D0C2] bg-[#FBFAF6] px-5 py-6 sm:px-8 lg:px-10"
+      className="body-card flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6 sm:px-8 lg:px-10"
     >
       <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
         {/* Delivery Date Range */}
         <fieldset className="min-w-0">
           <legend className="label flex items-center gap-1.5">
-            <Calendar size={14} className="text-[#0F766E]" aria-hidden="true" />
+            <Calendar size={14} className="text-[var(--accent-solid)]" aria-hidden="true" />
             <span>Delivery range</span>
           </legend>
           <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
@@ -71,7 +79,7 @@ export default function Controls({ params, set, reset }) {
                 onChange={(e) => e.target.value && set({ from: e.target.value })}
                 className="field num text-[16px] sm:text-[14px]"
               />
-              <span className="px-0.5 text-[#5C6A68]" aria-hidden="true">
+              <span className="px-0.5 text-[var(--text-secondary)]" aria-hidden="true">
                 –
               </span>
               <label className="sr-only" htmlFor="date-to">
@@ -90,17 +98,19 @@ export default function Controls({ params, set, reset }) {
           </div>
         </fieldset>
 
-        {/* Forecast Vintage Mode */}
+        {/* Forecast Mode */}
         <fieldset>
           <legend className="label flex items-center gap-1.5">
-            <Clock size={14} className="text-[#0F766E]" aria-hidden="true" />
+            <Clock size={14} className="text-[var(--accent-solid)]" aria-hidden="true" />
             <span>Forecast mode</span>
           </legend>
           <div className="seg mt-2.5" role="radiogroup" aria-label="Vintage methodology">
-            {[
-              ['dayahead', 'Day-ahead'],
-              ['fixed', 'Fixed horizon'],
-            ].map(([v, l]) => {
+            {(
+              [
+                ['dayahead', 'Day-ahead'],
+                ['fixed', 'Fixed horizon'],
+              ] as const
+            ).map(([v, l]) => {
               const checked = params.mode === v
               return (
                 <button
@@ -148,7 +158,7 @@ export default function Controls({ params, set, reset }) {
                 <label htmlFor="horizon-slider" className="label">
                   Forecast horizon
                 </label>
-                <output htmlFor="horizon-slider" className="num text-[14px] font-medium text-[#0F766E]">
+                <output htmlFor="horizon-slider" className="num text-[14px] font-medium text-[var(--accent-text)]">
                   {params.horizon} h ahead
                 </output>
               </div>
@@ -174,8 +184,8 @@ export default function Controls({ params, set, reset }) {
                     onClick={() => set({ horizon: h })}
                     className={`focus-ring btn-press btn-card rounded px-2 py-0.5 transition-colors ${
                       params.horizon === h
-                        ? 'bg-[#0F766E] text-white'
-                        : 'text-[#5C6A68] hover:bg-[#EAE6DA] hover:text-[#15262B]'
+                        ? 'bg-[var(--accent-solid)] text-[var(--text-inverse)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-inset)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {h}h
@@ -191,9 +201,9 @@ export default function Controls({ params, set, reset }) {
       <button
         type="button"
         onClick={reset}
-        className="focus-ring btn-press btn-card inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C2] bg-white px-3.5 py-2 text-[#5C6A68] shadow-xs hover:border-[#15262B] hover:text-[#15262B]"
+        className="focus-ring btn-press btn-card inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
       >
-        <RotateCcw size={13} className="text-[#0F766E]" aria-hidden="true" />
+        <RotateCcw size={13} className="text-[var(--accent-solid)]" aria-hidden="true" />
         <span>Reset</span>
       </button>
     </section>

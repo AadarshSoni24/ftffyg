@@ -1,10 +1,9 @@
-// frontend/src/api.js
-// Single data-access boundary communicating with FastAPI backend.
-// Backend is the single source of truth; no client-side metrics recalculation.
+// frontend/src/api.ts
+import type { DashboardParams, DashboardView } from './types/dashboard.ts'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
-export async function fetchDashboard(query, { retry = false } = {}) {
+export async function fetchDashboard(query: DashboardParams): Promise<DashboardView> {
   const params = new URLSearchParams({
     from: query.from,
     to: query.to,
@@ -15,10 +14,9 @@ export async function fetchDashboard(query, { retry = false } = {}) {
   })
 
   const url = `${API_BASE}/api/dashboard?${params.toString()}`
-  
   const res = await fetch(url, {
     headers: {
-      'Accept': 'application/json',
+      Accept: 'application/json',
     },
   })
 
@@ -26,11 +24,10 @@ export async function fetchDashboard(query, { retry = false } = {}) {
     throw new Error(`API error ${res.status}: ${res.statusText}`)
   }
 
-  const data = await res.json()
-  return data
+  return (await res.json()) as DashboardView
 }
 
 export const SOURCE = {
-  datasets: ['FUELHH (fuelType WIND)', 'WINDFOR'],
+  datasets: ['FUELHH (fuelType WIND)', 'WINDFOR'] as const,
   note: 'Official Elexon BMRS datasets: GB National Wind Generation Actuals and Day-Ahead Forecasts.',
 }

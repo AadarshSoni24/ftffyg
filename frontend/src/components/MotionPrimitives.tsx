@@ -1,18 +1,23 @@
-// frontend/src/components/MotionPrimitives.jsx
+// frontend/src/components/MotionPrimitives.tsx
+import type { ComponentPropsWithoutRef, ElementType, MouseEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { mw } from '../lib/format.js'
+import { mw } from '../lib/format.ts'
 
-function prefersReducedMotion() {
+function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/**
- * React Bits / MotionSites-inspired word-by-word blur-to-sharp reveal.
- * Preserves a continuous accessible string via sr-only + aria-hidden spans.
- */
-export function BlurText({ text, baseDelay = 120, stagger = 45, className = '' }) {
-  const words = String(text || '').split(' ')
+interface BlurTextProps {
+  text: string
+  baseDelay?: number
+  stagger?: number
+  className?: string
+}
+
+/** Word-by-word blur reveal preserving a continuous accessible string. */
+export function BlurText({ text, baseDelay = 120, stagger = 45, className = '' }: BlurTextProps) {
+  const words = text.split(' ')
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
@@ -32,13 +37,16 @@ export function BlurText({ text, baseDelay = 120, stagger = 45, className = '' }
   )
 }
 
-/**
- * React Bits-inspired smooth KPI counter with tabular-nums stability.
- * Interpolates smoothly from the previous numeric value to the new target.
- */
-export function CountUp({ value, formatter = mw, duration = 460 }) {
-  const [display, setDisplay] = useState(value)
-  const prevRef = useRef(value)
+interface CountUpProps {
+  value: number | null | undefined
+  formatter?: (v: number | null | undefined) => string
+  duration?: number
+}
+
+/** Smooth KPI counter interpolating between previous and current values. */
+export function CountUp({ value, formatter = mw, duration = 460 }: CountUpProps) {
+  const [display, setDisplay] = useState<number | null | undefined>(value)
+  const prevRef = useRef<number | null | undefined>(value)
 
   useEffect(() => {
     if (value == null || Number.isNaN(value)) {
@@ -59,13 +67,11 @@ export function CountUp({ value, formatter = mw, duration = 460 }) {
     let rafId = 0
     const start = performance.now()
 
-    const tick = (now) => {
+    const tick = (now: number) => {
       const elapsed = now - start
       const t = Math.min(1, elapsed / duration)
-      // Ease out cubic
       const eased = 1 - Math.pow(1 - t, 3)
-      const current = from + (to - from) * eased
-      setDisplay(current)
+      setDisplay(from + (to - from) * eased)
       if (t < 1) {
         rafId = requestAnimationFrame(tick)
       } else {
@@ -84,27 +90,37 @@ export function CountUp({ value, formatter = mw, duration = 460 }) {
   return <>{formatter(display)}</>
 }
 
-/**
- * React Bits SpotlightCard + Unsloth-inspired liquid-glass telemetry container.
- * Updates CSS custom properties directly on pointer move (zero React re-renders).
- */
-export function SpotlightCard({
-  as: Component = 'div',
+type SpotlightCardProps<T extends ElementType = 'div'> = {
+  as?: T
+  children: ReactNode
+  className?: string
+  spotlightColor?: string
+} & Omit<ComponentPropsWithoutRef<T>, 'as' | 'children' | 'className'>
+
+/** Cursor-tracking radial spotlight surface with zero React re-renders on move. */
+export function SpotlightCard<T extends ElementType = 'div'>({
+  as,
   children,
   className = '',
-  spotlightColor = 'rgba(15, 118, 110, 0.08)',
+  spotlightColor,
+  style,
+  onMouseMove,
   ...props
-}) {
-  const handleMouseMove = (e) => {
+}: SpotlightCardProps<T>) {
+  const Component = (as || 'div') as ElementType
+  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`)
     e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`)
+    if (typeof onMouseMove === 'function') {
+      onMouseMove(e as never)
+    }
   }
 
   return (
     <Component
       onMouseMove={handleMouseMove}
-      style={{ '--spot-color': spotlightColor }}
+      style={spotlightColor ? { ...style, '--spot-color': spotlightColor } : style}
       className={`spotlight-card relative overflow-hidden ${className}`}
       {...props}
     >

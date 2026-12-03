@@ -1,4 +1,5 @@
-// frontend/src/components/SupportCharts.jsx
+// frontend/src/components/SupportCharts.tsx
+import type { ReactNode } from 'react'
 import {
   Bar,
   BarChart,
@@ -13,32 +14,35 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { SpotlightCard } from './MotionPrimitives.jsx'
-import { mw, signedMw } from '../lib/format.js'
+import type { DashboardParams, DashboardView, HistogramBin, HorizonBin } from '../types/dashboard.ts'
+import { SpotlightCard } from './MotionPrimitives.tsx'
+import { mw, signedMw } from '../lib/format.ts'
 
-const axis = { tick: { fill: '#5C6A68', fontSize: 12 }, tickLine: false }
+const axis = { tick: { fill: 'var(--text-secondary)', fontSize: 12 }, tickLine: false }
 
-function Card({ title, sub, children, foot }) {
+interface CardProps {
+  title: string
+  sub: string
+  children: ReactNode
+  foot?: string
+}
+
+function Card({ title, sub, children, foot }: CardProps) {
   return (
-    <SpotlightCard
-      as="section"
-      spotlightColor="rgba(15, 118, 110, 0.06)"
-      className="body-card px-5 py-6 sm:px-8 lg:px-10"
-      aria-label={title}
-    >
-      <div className="flex h-full flex-col justify-between">
+    <SpotlightCard as="section" className="body-card px-5 py-6 sm:px-8 lg:px-10" aria-label={title}>
+      <div className="flex h-full flex-col justify-between gap-4">
         <div>
-          <h3 className="card-title text-[#15262B]">{title}</h3>
-          <p className="body-card mt-1.5 text-[#5C6A68]">{sub}</p>
+          <h3 className="card-title text-[var(--text-primary)]">{title}</h3>
+          <p className="body-card mt-1.5 text-[var(--text-secondary)]">{sub}</p>
           <div className="mt-5 h-[270px]">{children}</div>
         </div>
-        {foot && <p className="body-card mt-4 border-t border-[#E4DFD2] pt-3 text-[#5C6A68]">{foot}</p>}
+        {foot && <p className="body-card pt-2 text-[var(--text-secondary)]">{foot}</p>}
       </div>
     </SpotlightCard>
   )
 }
 
-export function HorizonChart({ view, params }) {
+export function HorizonChart({ view, params }: { view: DashboardView; params: DashboardParams }) {
   const span = params.mode === 'dayahead' ? view.ageSpan : null
   return (
     <Card
@@ -52,32 +56,32 @@ export function HorizonChart({ view, params }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={view.horizon} margin={{ top: 8, right: 10, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke="#E4DFD2" vertical={false} />
-          {span && <ReferenceArea x1={span[0]} x2={span[1]} fill="#14B8A6" fillOpacity={0.12} />}
-          {!span && <ReferenceLine x={params.horizon} stroke="#0F766E" strokeDasharray="3 3" strokeWidth={1.5} />}
+          <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
+          {span && <ReferenceArea x1={span[0]} x2={span[1]} fill="var(--accent-solid)" fillOpacity={0.12} />}
+          {!span && <ReferenceLine x={params.horizon} stroke="var(--accent-solid)" strokeDasharray="3 3" strokeWidth={1.5} />}
           <XAxis
             dataKey="mid"
             type="number"
             domain={[0, 48]}
             ticks={[0, 6, 12, 18, 24, 30, 36, 42, 48]}
             {...axis}
-            axisLine={{ stroke: '#D6D0C2' }}
-            tickFormatter={(v) => `${v} h`}
+            axisLine={{ stroke: 'var(--border-subtle)' }}
+            tickFormatter={(v: number) => `${v} h`}
           />
-          <YAxis {...axis} axisLine={false} width={48} tickFormatter={(v) => mw(v)} />
+          <YAxis {...axis} axisLine={false} width={48} tickFormatter={(v: number) => mw(v)} />
           <Tooltip
             isAnimationActive={false}
-            cursor={{ stroke: '#15262B', strokeOpacity: 0.3 }}
+            cursor={{ stroke: 'var(--text-primary)', strokeOpacity: 0.3 }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null
-              const b = payload[0].payload
+              const b = payload[0].payload as HorizonBin
               return (
-                <div className="surface-card body-card border-[#D6D0C2] bg-[#FBFAF6] p-3 shadow-lg">
-                  <p className="font-medium text-[#15262B]">{b.from}–{b.to} h ahead</p>
-                  <p className="mt-1 text-[#0F766E]">
+                <div className="body-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-lg">
+                  <p className="font-medium text-[var(--text-primary)]">{b.from}–{b.to} h ahead</p>
+                  <p className="mt-1 text-[var(--accent-text)]">
                     MAE: {b.mae != null ? `${mw(b.mae)} MW` : 'No samples'}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-[#5C6A68]">{mw(b.n)} forecast–actual pairs</p>
+                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{mw(b.n)} forecast–actual pairs</p>
                 </div>
               )
             }}
@@ -85,10 +89,10 @@ export function HorizonChart({ view, params }) {
           <Line
             dataKey="mae"
             type="linear"
-            stroke="#0F766E"
+            stroke="var(--accent-solid)"
             strokeWidth={2.25}
-            dot={{ r: 3, fill: '#0F766E', strokeWidth: 0 }}
-            activeDot={{ r: 5, fill: '#0F766E', stroke: '#fff', strokeWidth: 2 }}
+            dot={{ r: 3, fill: 'var(--accent-solid)', strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: 'var(--accent-solid)', stroke: 'var(--bg-surface)', strokeWidth: 2 }}
             connectNulls={false}
             isAnimationActive={false}
           />
@@ -98,9 +102,9 @@ export function HorizonChart({ view, params }) {
   )
 }
 
-export function ErrorHistogram({ view }) {
+export function ErrorHistogram({ view }: { view: DashboardView }) {
   const { bins = [], limit = 5000 } = view.histogram || {}
-  const mean = view.stats?.bias
+  const mean = view.stats?.bias ?? null
   return (
     <Card
       title="Forecast error distribution"
@@ -109,47 +113,47 @@ export function ErrorHistogram({ view }) {
     >
       <div className="flex h-full flex-col">
         <div className="flex justify-between pl-12 pr-2 text-[13px]">
-          <span className="flex items-center gap-1.5 text-[#2D6A4F]">
-            <span className="size-2 rounded-full bg-[#2D6A4F]" />
+          <span className="flex items-center gap-1.5 text-[var(--status-under)]">
+            <span className="size-2 rounded-full bg-[var(--status-under)]" />
             <span>Forecast too low (under)</span>
           </span>
-          <span className="flex items-center gap-1.5 text-[#A4505B]">
+          <span className="flex items-center gap-1.5 text-[var(--status-over)]">
             <span>Forecast too high (over)</span>
-            <span className="size-2 rounded-full bg-[#A4505B]" />
+            <span className="size-2 rounded-full bg-[var(--status-over)]" />
           </span>
         </div>
         <div className="mt-2 min-h-0 flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={bins} margin={{ top: 10, right: 8, bottom: 0, left: 0 }} barCategoryGap={1}>
-              <CartesianGrid stroke="#E4DFD2" vertical={false} />
+              <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
               <XAxis
                 dataKey="mid"
                 type="number"
                 domain={[-limit, limit]}
                 ticks={[-5000, -2500, 0, 2500, 5000]}
                 {...axis}
-                axisLine={{ stroke: '#D6D0C2' }}
-                tickFormatter={(v) => signedMw(v)}
+                axisLine={{ stroke: 'var(--border-subtle)' }}
+                tickFormatter={(v: number) => signedMw(v)}
               />
               <YAxis {...axis} axisLine={false} width={40} allowDecimals={false} />
               <Tooltip
                 isAnimationActive={false}
-                cursor={{ fill: '#15262B', fillOpacity: 0.05 }}
+                cursor={{ fill: 'var(--text-primary)', fillOpacity: 0.05 }}
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null
-                  const b = payload[0].payload
+                  const b = payload[0].payload as HistogramBin
                   const rangeLabel =
-                    b.overflow === 'low' || b.x0 <= -limit
+                    b.x0 <= -limit
                       ? `≤ −${mw(limit)} MW`
-                      : b.overflow === 'high' || b.x1 >= limit
+                      : b.x1 >= limit
                       ? `≥ +${mw(limit)} MW`
                       : `${signedMw(b.x0)} to ${signedMw(b.x1)} MW`
                   const isLow = b.mid < 0
                   return (
-                    <div className="surface-card body-card border-[#D6D0C2] bg-[#FBFAF6] p-3 shadow-lg">
-                      <p className="font-medium text-[#15262B]">{rangeLabel}</p>
-                      <p className={`mt-1 ${isLow ? 'text-[#2D6A4F]' : 'text-[#A4505B]'}`}>
-                        {b.count} half-hours · forecast {isLow ? 'under (too low)' : 'over (too high)'}
+                    <div className="body-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-lg">
+                      <p className="font-medium text-[var(--text-primary)]">{rangeLabel}</p>
+                      <p className={`mt-1 ${isLow ? 'text-[var(--status-under)]' : 'text-[var(--status-over)]'}`}>
+                        {b.count} half-hours, forecast {isLow ? 'under (too low)' : 'over (too high)'}
                       </p>
                     </div>
                   )
@@ -159,19 +163,19 @@ export function ErrorHistogram({ view }) {
                 {bins.map((b) => (
                   <Cell
                     key={b.mid}
-                    fill={b.mid < 0 ? '#6CA58C' : '#D18794'}
+                    fill={b.mid < 0 ? 'var(--bar-under)' : 'var(--bar-over)'}
                     className="transition-opacity hover:opacity-85"
                   />
                 ))}
               </Bar>
-              <ReferenceLine x={0} stroke="#15262B" strokeOpacity={0.7} strokeWidth={1.5} />
+              <ReferenceLine x={0} stroke="var(--text-primary)" strokeOpacity={0.7} strokeWidth={1.5} />
               {mean != null && (
                 <ReferenceLine
                   x={mean}
-                  stroke="#15262B"
+                  stroke="var(--text-primary)"
                   strokeDasharray="4 3"
                   strokeWidth={1.5}
-                  label={{ value: 'Mean', fill: '#15262B', fontSize: 12, position: 'top' }}
+                  label={{ value: 'Mean', fill: 'var(--text-primary)', fontSize: 12, position: 'top' }}
                 />
               )}
             </BarChart>

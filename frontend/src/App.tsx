@@ -1,17 +1,20 @@
-// frontend/src/App.jsx
+// frontend/src/App.tsx
 import { useCallback, useEffect, useState } from 'react'
-import { fetchDashboard } from './api.js'
-import Header from './components/Header.jsx'
-import Hero from './components/Hero.jsx'
-import Controls, { MIN_DELIVERY, MAX_DELIVERY } from './components/Controls.jsx'
-import Metrics from './components/Metrics.jsx'
-import MainChart from './components/MainChart.jsx'
-import { ErrorHistogram, HorizonChart } from './components/SupportCharts.jsx'
-import Footer from './components/Footer.jsx'
-import { EmptyState, ErrorState, Skeleton } from './components/States.jsx'
-import { isoShort } from './lib/format.js'
+import { fetchDashboard } from './api.ts'
+import type { DashboardParams, DashboardView } from './types/dashboard.ts'
+import Header from './components/Header.tsx'
+import Hero from './components/Hero.tsx'
+import Controls, { MIN_DELIVERY, MAX_DELIVERY } from './components/Controls.tsx'
+import HighlightsDeck from './components/HighlightsDeck.tsx'
+import Metrics from './components/Metrics.tsx'
+import MainChart from './components/MainChart.tsx'
+import { ErrorHistogram, HorizonChart } from './components/SupportCharts.tsx'
+import Footer from './components/Footer.tsx'
+import { EmptyState, ErrorState, Skeleton } from './components/States.tsx'
+import type { ThemeMode } from './components/ThemeToggle.tsx'
+import { isoShort } from './lib/format.ts'
 
-const DEFAULTS = {
+const DEFAULTS: DashboardParams = {
   from: '2026-01-02',
   to: '2026-02-01',
   focus: '2026-01-14',
@@ -20,19 +23,45 @@ const DEFAULTS = {
   horizon: 24,
 }
 
+function getInitialTheme(): ThemeMode {
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme')
+    if (attr === 'dark' || attr === 'light') return attr
+  }
+  return 'light'
+}
+
 export default function App() {
-  const [params, setParams] = useState(DEFAULTS)
-  const [view, setView] = useState(null)
-  const [status, setStatus] = useState('loading')
+  const [params, setParams] = useState<DashboardParams>(DEFAULTS)
+  const [view, setView] = useState<DashboardView | null>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'refreshing' | 'error'>('loading')
   const [retryTick, setRetryTick] = useState(0)
   const [liveAnnouncement, setLiveAnnouncement] = useState('')
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
 
-  const set = useCallback((patch) => {
+  // Astryx cascade theme toggle with 1-frame transition suppression
+  const handleToggleTheme = useCallback((next: ThemeMode) => {
+    const root = document.documentElement
+    root.classList.add('theme-switching')
+    root.setAttribute('data-theme', next)
+    try {
+      localStorage.setItem('uk-wind-theme', next)
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+    setTheme(next)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching')
+      })
+    })
+  }, [])
+
+  const set = useCallback((patch: Partial<DashboardParams>) => {
     setParams((p) => {
       const n = { ...p, ...patch }
       if (n.from > n.to) n.to = n.from
       if (patch.focus && (n.focus < n.from || n.focus > n.to)) {
-        // Choosing a focus day outside the current range expands range to full 31-day scope
         n.from = MIN_DELIVERY
         n.to = MAX_DELIVERY
       } else if (n.focus < n.from) n.focus = n.from
@@ -49,17 +78,16 @@ export default function App() {
     }
   }, [])
 
-  // Sync document title with active analysis state
   useEffect(() => {
     const focusStr = isoShort(params.focus)
     const modeStr = params.mode === 'dayahead' ? `D−1 cutoff ${params.cutoff}:00 UTC` : `${params.horizon}h ahead`
-    document.title = `UK Wind Forecast Monitor · ${focusStr} (${modeStr})`
+    document.title = `UK Wind Forecast Monitor, ${focusStr} (${modeStr})`
   }, [params.focus, params.mode, params.cutoff, params.horizon])
 
   useEffect(() => {
     let live = true
     setStatus((s) => (s === 'ready' || s === 'refreshing' ? 'refreshing' : 'loading'))
-    fetchDashboard(params, { retry: retryTick > 0 })
+    fetchDashboard(params)
       .then((v) => {
         if (live) {
           setView(v)
@@ -82,23 +110,21 @@ export default function App() {
 
   const chip =
     params.mode === 'dayahead'
-      ? `Day-ahead · cutoff ${String(params.cutoff).padStart(2, '0')}:00 UTC on D−1`
-      : `Fixed horizon · ${params.horizon} h ahead`
+      ? `Day-ahead, cutoff ${String(params.cutoff).padStart(2, '0')}:00 UTC on D−1`
+      : `Fixed horizon, ${params.horizon} h ahead`
   const scopeLabel = params.from === params.to ? 'Focus day' : 'Analysis range'
 
   const noForecast = view?.coverage && view.coverage.noForecast === view.coverage.total
 
   return (
-    <div className="min-h-screen w-full bg-[#F1EEE7] text-[#15262B]">
-      {/* Accessible skip link */}
+    <div className="min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#15262B] focus:px-4 focus:py-2.5 focus:font-medium focus:text-[#FBFAF6] focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#0F5F58]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[var(--btn-solid-bg)] focus:px-4 focus:py-2.5 focus:font-medium focus:text-[var(--btn-solid-fg)] focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]"
       >
         Skip to main content
       </a>
 
-      {/* Screen reader polite announcement live region */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
@@ -110,17 +136,17 @@ export default function App() {
           params={params}
           onFocus={(focus) => set({ focus })}
           modeLabel={params.mode === 'dayahead' ? 'Day-ahead' : `${params.horizon} h ahead`}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       )}
 
-      {/* Standalone header only when loading initial skeleton or in error state */}
       {(status === 'error' || !view) && (
-        <div className="w-full border-b border-[#D6D0C2] bg-[#FBFAF6] px-5 py-5 sm:px-8 lg:px-10">
-          <Header variant="standalone" />
+        <div className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-5 sm:px-8 lg:px-10">
+          <Header variant="standalone" theme={theme} onToggleTheme={handleToggleTheme} />
         </div>
       )}
 
-      {/* Edge-to-edge full-width analytics bands (zero outer side gap, cards attach corner-to-corner) */}
       <div className="flex w-full flex-col gap-10 lg:gap-12">
         <main id="main-content" tabIndex={-1} className="w-full outline-none">
           {status === 'error' ? (
@@ -150,12 +176,17 @@ export default function App() {
               ) : (
                 <>
                   {view.stats && <Metrics view={view} params={params} scopeLabel={scopeLabel} />}
+                  <HighlightsDeck
+                    daily={view.daily}
+                    focusDate={params.focus}
+                    onFocus={(focus) => set({ focus })}
+                  />
                   <div id="forecast-chart" className="scroll-mt-4">
                     <MainChart view={view} params={params} chip={chip} onFocus={(focus) => set({ focus })} />
                   </div>
                   <section
                     aria-label="Supporting error diagnostics"
-                    className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[#D6D0C2] bg-[#FBFAF6] lg:grid-cols-2 lg:divide-x lg:divide-[#D6D0C2] max-lg:divide-y max-lg:divide-[#D6D0C2]"
+                    className="grid w-full grid-cols-[minmax(0,1fr)] border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:grid-cols-2 lg:divide-x lg:divide-[var(--border-subtle)] max-lg:divide-y max-lg:divide-[var(--border-subtle)]"
                   >
                     <HorizonChart view={view} params={params} />
                     <ErrorHistogram view={view} />

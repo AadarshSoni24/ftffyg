@@ -1,19 +1,26 @@
-// frontend/src/components/Header.jsx
+// frontend/src/components/Header.tsx
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, Database, HelpCircle, Wind } from 'lucide-react'
-import { SOURCE } from '../api.js'
+import { ChevronDown, Database, HelpCircle, Wind } from 'lucide-react'
+import { SOURCE } from '../api.ts'
+import ThemeToggle, { type ThemeMode } from './ThemeToggle.tsx'
 
-export default function Header({ variant = 'hero' }) {
-  const [openMenu, setOpenMenu] = useState(null)
-  const headerRef = useRef(null)
+interface HeaderProps {
+  variant?: 'hero' | 'standalone'
+  theme: ThemeMode
+  onToggleTheme: (next: ThemeMode) => void
+}
+
+export default function Header({ variant = 'hero', theme, onToggleTheme }: HeaderProps) {
+  const [openMenu, setOpenMenu] = useState<'datasets' | 'methodology' | null>(null)
+  const headerRef = useRef<HTMLElement>(null)
   const isHero = variant === 'hero'
 
   useEffect(() => {
-    function handleKeyDown(e) {
+    function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') setOpenMenu(null)
     }
-    function handleClickOutside(e) {
-      if (headerRef.current && !headerRef.current.contains(e.target)) {
+    function handleClickOutside(e: MouseEvent) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setOpenMenu(null)
       }
     }
@@ -25,13 +32,14 @@ export default function Header({ variant = 'hero' }) {
     }
   }, [])
 
-  const toggle = (name) => setOpenMenu((prev) => (prev === name ? null : name))
+  const toggle = (name: 'datasets' | 'methodology') =>
+    setOpenMenu((prev) => (prev === name ? null : name))
 
   const focusRingClass = isHero ? 'focus-ring-light' : 'focus-ring'
-  const textPrimary = isHero ? 'text-[#FBFAF6]' : 'text-[#15262B]'
+  const textPrimary = isHero ? 'text-[#FFFFFF]' : 'text-[var(--text-primary)]'
   const navLinkClass = isHero
-    ? 'text-[#FBFAF6]/90 hover:text-white'
-    : 'text-[#384A48] hover:text-[#15262B]'
+    ? 'text-[#E3EAE9] hover:text-[#FFFFFF]'
+    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
 
   return (
     <header
@@ -39,27 +47,21 @@ export default function Header({ variant = 'hero' }) {
       role="banner"
       className="relative z-30 flex flex-wrap items-center justify-between gap-6"
     >
-      {/* Clean brand lockup */}
       <div className="flex items-center gap-3">
         <span
           className={`grid size-9 place-items-center rounded-lg border ${
             isHero
               ? 'border-white/25 bg-white/10 text-white backdrop-blur-xs'
-              : 'border-[#D6D0C2] bg-[#FBFAF6] text-[#15262B]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
           }`}
           aria-hidden="true"
         >
           <Wind size={18} strokeWidth={1.75} />
         </span>
-        <div>
-          <h1 className={`section-title ${textPrimary}`}>
-            UK Wind Monitor
-          </h1>
-        </div>
+        <h1 className={`section-title ${textPrimary}`}>UK Wind Monitor</h1>
       </div>
 
-      {/* Video-style clean navigation + dropdowns + primary pill CTA */}
-      <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-5 sm:gap-7">
+      <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-5 sm:gap-6">
         {/* Datasets Dropdown */}
         <div className="relative">
           <button
@@ -80,23 +82,23 @@ export default function Header({ variant = 'hero' }) {
           <div
             id="nav-datasets"
             data-open={openMenu === 'datasets'}
-            className="nav-dropdown absolute right-0 top-[calc(100%+12px)] z-40 w-[310px] rounded-xl border border-white/15 bg-[#122227]/95 p-4 text-[#FBFAF6] shadow-2xl backdrop-blur-md"
+            className="nav-dropdown absolute right-0 top-[calc(100%+12px)] z-40 w-[310px] rounded-xl border border-white/15 bg-[#11151B]/95 p-4 text-[#FFFFFF] shadow-2xl backdrop-blur-md"
           >
-            <p className="eyebrow text-[#8FA8A3]">Official Elexon BMRS</p>
+            <p className="body-card font-medium text-[#9EDAD1]">Official Elexon BMRS</p>
             <ul className="mt-3 grid gap-3">
-              <li className="rounded-lg border border-white/10 bg-white/5 p-3">
+              <li className="rounded-lg bg-white/5 p-3">
                 <div className="flex items-center gap-2">
-                  <Database size={14} className="text-[#2DD4BF]" aria-hidden="true" />
-                  <p className="body-card font-medium text-white">FUELHH (Metered Actuals)</p>
+                  <Database size={14} className="text-[#5EEAD4]" aria-hidden="true" />
+                  <p className="body-card font-medium text-white">FUELHH metered actuals</p>
                 </div>
                 <p className="mt-1 text-[13px] leading-snug text-[#C4D3D0]">
                   30-minute GB transmission wind outturn across 1,488 settlement periods.
                 </p>
               </li>
-              <li className="rounded-lg border border-white/10 bg-white/5 p-3">
+              <li className="rounded-lg bg-white/5 p-3">
                 <div className="flex items-center gap-2">
-                  <Database size={14} className="text-[#2DD4BF]" aria-hidden="true" />
-                  <p className="body-card font-medium text-white">WINDFOR (Forecasts)</p>
+                  <Database size={14} className="text-[#5EEAD4]" aria-hidden="true" />
+                  <p className="body-card font-medium text-white">WINDFOR forecasts</p>
                 </div>
                 <p className="mt-1 text-[13px] leading-snug text-[#C4D3D0]">
                   {SOURCE.datasets[1]} hourly vintages bundled offline in explicit UTC.
@@ -126,45 +128,46 @@ export default function Header({ variant = 'hero' }) {
           <div
             id="nav-methodology"
             data-open={openMenu === 'methodology'}
-            className="nav-dropdown absolute right-0 top-[calc(100%+12px)] z-40 w-[300px] rounded-xl border border-white/15 bg-[#122227]/95 p-4 text-[#FBFAF6] shadow-2xl backdrop-blur-md"
+            className="nav-dropdown absolute right-0 top-[calc(100%+12px)] z-40 w-[300px] rounded-xl border border-white/15 bg-[#11151B]/95 p-4 text-[#FFFFFF] shadow-2xl backdrop-blur-md"
           >
-            <ul className="grid gap-3">
+            <ul className="grid gap-4">
               <li className="flex items-start gap-2.5">
-                <HelpCircle size={15} className="mt-0.5 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
+                <HelpCircle size={15} className="mt-0.5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
                 <div>
-                  <p className="body-card font-medium text-white">D−1 Cutoff Selection</p>
+                  <p className="body-card font-medium text-white">Day-ahead cutoff selection</p>
                   <p className="mt-0.5 text-[13px] leading-snug text-[#C4D3D0]">
                     Picks the latest forecast published on or before your Day D−1 cutoff gate.
                   </p>
                 </div>
               </li>
-              <li className="border-t border-white/10 pt-3">
-                <p className="body-card font-medium text-white">Error Sign Convention</p>
+              <li>
+                <p className="body-card font-medium text-white">Error sign convention</p>
                 <p className="mt-0.5 text-[13px] leading-snug text-[#C4D3D0]">
-                  Error = forecast − actual. Positive values indicate over-forecasting.
+                  Error equals forecast minus actual. Positive values indicate over-forecasting.
                 </p>
               </li>
-              <li className="border-t border-white/10 pt-3">
-                <p className="body-card font-medium text-white">Hindcast Suppression</p>
+              <li>
+                <p className="body-card font-medium text-white">Hindcast suppression</p>
                 <p className="mt-0.5 text-[13px] leading-snug text-[#C4D3D0]">
-                  Post-delivery runs (publishTime &gt; targetTime) are excluded automatically.
+                  Post-delivery assimilation rows are excluded automatically.
                 </p>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Video-style solid pill CTA with Arrow Shift */}
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} variant={variant} />
+
+        {/* Plain verb-first solid pill CTA (zero-slop Tell #1) */}
         <a
           href="#analysis-controls"
-          className={`${focusRingClass} btn-press btn-arrow btn-outside inline-flex items-center gap-2 rounded-full px-4 py-2 ${
+          className={`${focusRingClass} btn-press btn-outside inline-flex items-center rounded-full px-4 py-2 ${
             isHero
-              ? 'bg-[#FBFAF6] text-[#15262B] hover:bg-white'
-              : 'bg-[#15262B] text-[#FBFAF6] hover:bg-[#1E3D46]'
+              ? 'bg-[#FFFFFF] text-[#11181C] hover:bg-[#F3F5F7]'
+              : 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-fg)] hover:bg-[var(--btn-solid-hover)]'
           }`}
         >
-          <span>Explore data</span>
-          <ArrowRight size={14} className="arrow-icon" aria-hidden="true" />
+          Explore data
         </a>
       </nav>
     </header>
